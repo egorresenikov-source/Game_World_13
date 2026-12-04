@@ -1,0 +1,54 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Folder Include="Equipment\Ammunition\" />
+    <Folder Include="Equipment\Armor\Bibs\" />
+    <Folder Include="Equipment\Armor\Boots\" />
+    <Folder Include="Equipment\Armor\Gloves\" />
+    <Folder Include="Equipment\Armor\Helmets\" />
+    <Folder Include="Equipment\Armor\Knee_Pads\" />
+    <Folder Include="Equipment\Armor\Shoulders\" />
+    <Folder Include="Equipment\Armor\Trousers\" />
+    <Folder Include="Equipment\Artifacts\Lanterns\" />
+    <Folder Include="Equipment\Artifacts\Ogirelya\" />
+    <Folder Include="Equipment\Artifacts\Rings\" />
+    <Folder Include="Equipment\Cloth\Backpacks\" />
+    <Folder Include="Equipment\Cloth\Belts\" />
+    <Folder Include="Equipment\Cloth\Sets\" />
+    <Folder Include="Equipment\Masks\" />
+    <Folder Include="Equipment\Medicines\" />
+    <Folder Include="Equipment\Weapons\Cheat_Weapon\" />
+    <Folder Include="Equipment\Weapons\Cursed_Weapon\" />
+    <Folder Include="Equipment\Weapons\Magic_Weapons\" />
+    <Folder Include="Equipment\Weapons\Melee_Weapons\" />
+    <Folder Include="Equipment\Weapons\Ranged_Weapons\" />
+    <Folder Include="Mechanics\Craft\" />
+    <Folder Include="Mechanics\Dream\" />
+    <Folder Include="Mechanics\HP\" />
+    <Folder Include="Mechanics\Hunger\" />
+    <Folder Include="Mechanics\Improvements\" />
+    <Folder Include="Mechanics\Inventory\" />
+    <Folder Include="Mechanics\Item\Basic_Consumables\" />
+    <Folder Include="Mechanics\Item\Secondary_Resources\" />
+    <Folder Include="Mechanics\Level_Player\Skills\Skills_Communication\" />
+    <Folder Include="Mechanics\Level_Player\Skills\Skills_Crafting\" />
+    <Folder Include="Mechanics\Level_Player\Skills\Skills_Research\" />
+    <Folder Include="Mechanics\Level_Player\Skills\Skills_Survival\" />
+    <Folder Include="Mechanics\Reputation\" />
+    <Folder Include="Mechanics\Thirst\" />
+    <Folder Include="Players\Saves\" />
+    <Folder Include="World\Creatures\Allies\" />
+    <Folder Include="World\Creatures\Enemies\" />
+    <Folder Include="World\Creatures\Neutral\" />
+    <Folder Include="World\Locations\" />
+    <Folder Include="World\Quests\" />
+  </ItemGroup>
+
+</Project>
