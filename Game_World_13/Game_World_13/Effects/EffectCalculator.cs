@@ -68,7 +68,25 @@ namespace Game_World_13.Effects
                     value += e.Value;
             }
 
+            value -= ConditionPenalty(c, stat);            
             return Clamp(value, MinStat, MaxStat);
+        }
+
+        // Штрафы от голода, жажды и усталости.
+        private static int ConditionPenalty(PlayerCharacter c, Characteristic stat)
+        {
+            int penalty = 0;
+
+            if (c.Hunger <= 0 && (stat == Characteristic.STR || stat == Characteristic.DEX))
+                penalty += 1;
+
+            if (c.Thirst <= 0 && (stat == Characteristic.TECH || stat == Characteristic.WILL))
+                penalty += 1;
+
+            if (c.Fatigue >= 100)
+                penalty += 2;
+
+            return penalty;
         }
 
         // Бонус к проверке в пунктах (1 пункт = 5%)

@@ -4,9 +4,8 @@ using Game_World_13.Mechanics.Level_Player.Character;
 
 namespace Game_World_13.Data
 {
-    /// <summary>
-    /// База данных режимов сложности
-    /// </summary>
+    // База данных режимов сложности
+
     public static class DifficultyDatabase
     {
         private static readonly List<DifficultyData> _difficulties = new()
@@ -41,7 +40,9 @@ namespace Game_World_13.Data
                 Name = "Проклятая судьба",
                 TraitPointsLimit = 0,
                 Description = "Только отрицательные черты. Выживание на грани.",
-                AtmosphericQuote = "Боги и демоны сломали свои игральные кости... Отныне даже они не знают будущего. Царство кошмаров теперь не сдерживается... Теперь это история не про выживших, а про смерть и про то, что выжившие успели сделать перед ней."
+                AtmosphericQuote = "Боги и демоны сломали свои игральные кости... Отныне даже они не знают будущего. Царство кошмаров теперь не сдерживается... Теперь это история не про выживших, а про смерть и про то, что выжившие успели сделать перед ней.",
+                IsLocked = true,
+                LockMessage = "Подключение невозможно...\nДанный сервер под карантином."
             }
         };
 

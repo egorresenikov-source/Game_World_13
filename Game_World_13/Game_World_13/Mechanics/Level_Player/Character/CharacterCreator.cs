@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Linq;
+using Game_World_13.Mechanics.Economy;
 using Game_World_13.Core;
 using Game_World_13.Data;
 using Game_World_13.Effects;
@@ -78,10 +79,22 @@ namespace Game_World_13.Mechanics.Level_Player.Character
             c.Gender = GameRandom.Chance(50) ? Gender.Male : Gender.Female;
             c.Race = GameRandom.Pick(new[] { Race.Human, Race.Shek, Race.Heever, Race.Android });
             ApplyRaceStats(c);
-            c.Difficulty = GameRandom.Pick(new[]
+
+            // Сложность — случайно, с проверкой доступа
+            var rolled = GameRandom.Pick(new[]
             {
                 Difficulty.Easy, Difficulty.Normal, Difficulty.Hard, Difficulty.CursedFate
             });
+
+            if (!DifficultyGate.IsAvailable(rolled))
+            {
+                DifficultyGate.ShowDenial(rolled);
+                ConsoleUI.WriteLineColored("  Переподключение...", ConsoleColor.DarkGray);
+                rolled = GameRandom.Pick(DifficultyGate.GetAvailable()
+                    .Select(d => d.Difficulty).ToArray());
+            }
+
+            c.Difficulty = rolled;
 
             RollTraits(c);
             c.ApplyTraitEffects();
@@ -116,17 +129,27 @@ namespace Game_World_13.Mechanics.Level_Player.Character
                 .Select(d => $"{d.Name} (лимит очков: {d.TraitPointsLimit}) — {d.Description}")
                 .ToArray();
 
-            int choice = ConsoleUI.ShowMenu("Сложность", options);
-            var selected = list[choice];
+            while (true)
+            {
+                Console.Clear();
+                int choice = ConsoleUI.ShowMenu("Сложность", options);
+                var selected = list[choice];
 
-            Console.WriteLine();
-            var color = selected.Difficulty == Difficulty.CursedFate
-                ? ConsoleColor.DarkRed
-                : ConsoleColor.DarkGray;
-            ConsoleUI.WriteLineColored($"«{selected.AtmosphericQuote}»", color);
-            ConsoleUI.Pause();
+                if (selected.IsLocked)
+                {
+                    DifficultyGate.ShowDenial(selected.Difficulty);
+                    continue;   // возврат к выбору сложности
+                }
 
-            return selected.Difficulty;
+                Console.WriteLine();
+                var color = selected.Difficulty == Difficulty.CursedFate
+                    ? ConsoleColor.DarkRed
+                    : ConsoleColor.DarkGray;
+                ConsoleUI.WriteLineColored($"«{selected.AtmosphericQuote}»", color);
+                ConsoleUI.Pause();
+
+                return selected.Difficulty;
+            }
         }
 
         private static void ApplyRaceStats(PlayerCharacter c)
@@ -273,7 +296,7 @@ namespace Game_World_13.Mechanics.Level_Player.Character
 
             if (c.Difficulty == Difficulty.CursedFate) posCount = 0;
 
-            // Сначала отрицательные — они освобождают бюджет очков
+            // Сначала отрицательные — они освобождают бюджет очков.
             var negPool = TraitDatabase.GetNegativeTraits().ToList();
             for (int i = 0; i < negCount && negPool.Count > 0; i++)
             {
@@ -282,7 +305,7 @@ namespace Game_World_13.Mechanics.Level_Player.Character
                 if (!HasConflict(t, c.PositiveTraits)) c.NegativeTraits.Add(t);
             }
 
-            // Затем положительные — в рамках лимита сложности
+            // Затем положительные — в рамках лимита сложности.
             var posPool = TraitDatabase.GetPositiveTraits().ToList();
             for (int i = 0; i < posCount && posPool.Count > 0; i++)
             {
@@ -306,8 +329,8 @@ namespace Game_World_13.Mechanics.Level_Player.Character
             return false;
         }
 
-        // ИТОГОВЫЙ ЛИСТ
-        private static void ShowSummary(PlayerCharacter c)
+        // ИТОГОВЫЙ ЛИСТ.
+        public static void ShowSummary(PlayerCharacter c)
         {
             var race = RaceDatabase.GetRace(c.Race);
             var diff = DifficultyDatabase.GetDifficulty(c.Difficulty);
@@ -320,6 +343,7 @@ namespace Game_World_13.Mechanics.Level_Player.Character
             Console.WriteLine($"  Раса:      {race.Name}");
             Console.WriteLine($"  Сложность: {diff.Name}");
             Console.WriteLine($"  Создание:  {(c.CreationMethod == CreationMethod.Manual ? "Ручное" : "Хаос")}");
+            Console.WriteLine($"  Кошелёк:   {Currency.Format(c.Credits)}");
             Console.WriteLine();
             ConsoleUI.WriteLineColored($"  {race.SpecialAbility}", ConsoleColor.DarkCyan);
             Console.WriteLine();
@@ -357,7 +381,7 @@ namespace Game_World_13.Mechanics.Level_Player.Character
 
             // Сопротивления
             shown = false;
-            foreach (EffectContext ctx in new[] { EffectContext.Disease, EffectContext.Radiation, EffectContext.Fear, EffectContext.Nightmare })
+            foreach (EffectContext ctx in Enum.GetValues<EffectContext>())
             {
                 int p = EffectCalculator.GetPercent(c, EffectType.ResistancePercent, ctx);
                 if (p == 0) continue;

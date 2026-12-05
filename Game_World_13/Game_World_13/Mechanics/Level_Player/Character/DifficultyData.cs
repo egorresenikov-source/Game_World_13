@@ -15,5 +15,7 @@ namespace Game_World_13.Mechanics.Level_Player.Character
         public int TraitPointsLimit { get; set; }
         public string Description { get; set; }
         public string AtmosphericQuote { get; set; }
+        public bool IsLocked { get; set; }
+        public string LockMessage { get; set; } = string.Empty;
     }
 }
