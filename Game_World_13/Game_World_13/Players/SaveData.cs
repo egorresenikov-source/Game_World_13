@@ -1,0 +1,60 @@
+﻿using System;
+using System.Collections.Generic;
+using Game_World_13.Mechanics.Level_Player.Character;
+
+namespace Game_World_13.Players
+{
+    // Снимок персонажа для записи на диск. Только Id и числа!!! По другому будете прощаться со своими сохранениями из старых версий гарантированно.
+    public class SaveData
+    {
+        public int Version { get; set; } = 1;
+        public DateTime SavedAt { get; set; }
+
+        public string LocationId { get; set; } = string.Empty;
+        public string ZoneId { get; set; } = string.Empty;
+        public int TotalHours { get; set; } = 8;
+        public List<ZoneSave> Zones { get; set; } = new();
+
+        public string Name { get; set; } = string.Empty;
+        public Gender Gender { get; set; }
+        public Race Race { get; set; }
+        public Difficulty Difficulty { get; set; }
+        public CreationMethod CreationMethod { get; set; }
+
+        public int HP { get; set; }
+        public int Stability { get; set; }
+        public int Hunger { get; set; }
+        public int Thirst { get; set; }
+        public int Fatigue { get; set; }
+        public int HoursWithoutFood { get; set; }
+        public int HoursWithoutWater { get; set; }
+
+        public long Credits { get; set; }
+
+        public List<string> PositiveTraits { get; set; } = new();
+        public List<string> NegativeTraits { get; set; } = new();
+        public List<string> Phobias { get; set; } = new();
+
+        public List<ItemSave> Inventory { get; set; } = new();
+    }
+
+    public class ItemSave
+    {
+        public string Id { get; set; } = string.Empty;
+        public int Quantity { get; set; }
+    }
+
+    // Запись в списке сохранений. Data = null — файл битый.
+    public class SaveEntry
+    {
+        public string FilePath { get; set; } = string.Empty;
+        public string FileName { get; set; } = string.Empty;
+        public SaveData? Data { get; set; }
+    }
+
+    public class ZoneSave
+    {
+        public string Id { get; set; } = string.Empty;
+        public List<ItemSave> Items { get; set; } = new();
+    }
+}

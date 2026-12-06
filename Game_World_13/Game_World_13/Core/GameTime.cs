@@ -18,6 +18,8 @@ namespace Game_World_13.Core
         {
             for (int i = 0; i < hours; i++)
             {
+                c.TotalHours++;
+
                 HungerSystem.Advance(c, 1);
                 ThirstSystem.Advance(c, 1);
 

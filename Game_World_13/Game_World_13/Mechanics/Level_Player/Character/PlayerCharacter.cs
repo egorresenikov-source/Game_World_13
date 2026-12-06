@@ -2,6 +2,7 @@
 using Game_World_13.Mechanics.Economy;
 using Game_World_13.Data;
 using Game_World_13.Mechanics.Inventory;
+using Game_World_13.World.Locations;
 using System.Collections.Generic;
 using System.Linq;
 
@@ -109,11 +110,11 @@ namespace Game_World_13.Mechanics.Level_Player.Character
             return true;
         }
 
-        // Выдать предмет без проверки веса (стартовый набор, сюжет).
+        // Выдать предмет без проверки веса (стартовый набор, сюжет)
         public void Give(string id, int quantity = 1)
             => Inventory.Add(ItemDatabase.Create(id, quantity));
 
-        // Подсчёт суммы очков черт (положительные - отрицательные).
+        // Подсчёт суммы очков черт (положительные - отрицательные)
         public int CalculateTraitPoints()
         {
             int positive = PositiveTraits.Sum(t => t.Cost);
@@ -126,5 +127,14 @@ namespace Game_World_13.Mechanics.Level_Player.Character
         {
             return CalculateTraitPoints() <= (int)Difficulty;
         }
+
+        // Положение в мире.
+        public Location? CurrentLocation { get; set; }
+        public string CurrentZoneId { get; set; } = string.Empty;
+        public int TotalHours { get; set; } = 8;
+
+        public Zone? CurrentZone => CurrentLocation?.FindZone(CurrentZoneId);
+        public int Day => TotalHours / 24 + 1;
+        public int Hour => TotalHours % 24;
     }
 }

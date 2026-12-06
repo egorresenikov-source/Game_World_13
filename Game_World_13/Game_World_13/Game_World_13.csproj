@@ -43,7 +43,6 @@
     <Folder Include="World\Creatures\Allies\" />
     <Folder Include="World\Creatures\Enemies\" />
     <Folder Include="World\Creatures\Neutral\" />
-    <Folder Include="World\Locations\" />
     <Folder Include="World\Quests\" />
   </ItemGroup>
 

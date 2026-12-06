@@ -5,7 +5,11 @@ using Game_World_13.Mechanics.Inventory;
 using Game_World_13.Mechanics.HP;
 using Game_World_13.Mechanics.Hunger;
 using Game_World_13.Mechanics.Thirst;
+using Game_World_13.Players;
+using Game_World_13.World.Locations;
 using System;
+
+// TODO: Чистка кода... Потом, но важно, что просто пипец... По факту... Ооооооочень долгий и самый далёкий ящик... Лично сделать нет времени и сил, поэтому запрягу второго разработчика... :)
 
 namespace Game_World_13
 {
@@ -17,16 +21,18 @@ namespace Game_World_13
             Console.Title = "Game World 13";
 
             bool running = true;
+            MetaState.EnsureExists();
+            BootSequence.Play();
             while (running)
             {
                 Console.Clear();
-                int choice = ConsoleUI.ShowMenu("GAME WORLD 13", new[]
-                {
+                int choice = ConsoleUI.ShowMenuLive("GAME WORLD 13", new[]
+{
                     "Новая игра",
                     "Загрузить игру",
                     "Об игре",
                     "Выход"
-                });
+                }, ShellState.UiCorruption);
 
                 switch (choice)
                 {
@@ -40,6 +46,7 @@ namespace Game_World_13
                         ShowAbout();
                         break;
                     case 3:
+                        if (ShellState.CursedSession) ShellState.Crash();
                         running = false;
                         break;
                 }
@@ -48,27 +55,30 @@ namespace Game_World_13
 
         // Выбор метода создания персонажа
         static void StartNewGame()
-        {
+        {            
             while (true)
-            {
+            {                
                 Console.Clear();
                 int choice = ConsoleUI.ShowMenu("Создание персонажа", new[]
                 {
-            "Ручное создание",
-            "Режим «Хаос» (случайная генерация)",
-            "Назад"
-        });
+                    "Ручное создание",
+                    "Режим «Хаос» (случайная генерация)",
+                    "Назад"
+                });
 
                 if (choice == 2) return;
 
                 var method = choice == 0 ? CreationMethod.Manual : CreationMethod.Chaos;
                 PlayerCharacter character = CharacterCreator.Create(method);
 
-                if (character == null) continue;   // игрок отказался — возвращаемся к выбору режима
+                if (character == null)
+                {
+                    if (ShellState.CursedSession) return;   // назад в главное меню
+                    continue;
+                }
 
-                // TODO: эффекты черт, стартовая экипировка, обмен очков на металл, сохранение
-                StartingEquipment.Give(character);
-                GameHub(character);
+                GameStart.Setup(character);
+                LocationScreen.Show(character);
                 return;
             }
         }
@@ -94,11 +104,12 @@ namespace Game_World_13
 
                 Console.WriteLine();
                 int choice = ConsoleUI.ShowMenu("Действие", new[]
-                {
+{
                     "Инвентарь",
                     "Лист персонажа",
                     "Ждать (1 час)",
                     "Отдохнуть (8 часов)",
+                    "Сохранить игру",
                     "Выйти в главное меню"
                 });
 
@@ -112,7 +123,13 @@ namespace Game_World_13
                         break;
                     case 2: GameTime.Advance(c, 1); break;
                     case 3: GameTime.Sleep(c, 8); break;
-                    case 4: return;
+                    case 4: SaveScreen.Save(c); break;
+                    case 5:
+                        {
+                            int save = ConsoleUI.ShowMenu("Сохранить перед выходом?", new[] { "Да", "Нет" });
+                            if (save == 0) SaveScreen.Save(c);
+                            return;
+                        }
                 }
 
                 if (HealthSystem.IsDead(c))
@@ -129,10 +146,8 @@ namespace Game_World_13
 
         static void LoadGame()
         {
-            Console.Clear();
-            ConsoleUI.WriteHeader("Загрузка игры");
-            ConsoleUI.WriteLineColored("Сохранения пока недоступны.", ConsoleColor.DarkGray);
-            ConsoleUI.Pause();
+            PlayerCharacter? c = SaveScreen.LoadMenu();
+            if (c != null) LocationScreen.Show(c);
         }
 
         static void ShowAbout()
@@ -162,3 +177,4 @@ namespace Game_World_13
         }
     }
 }
+// Любителям покопаться в чужом коде посвещается....................................................................................... А что вы ожидали? Нефиг лазить там где не надо... Знаем таких уникальных.

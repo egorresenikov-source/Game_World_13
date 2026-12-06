@@ -24,20 +24,23 @@ namespace Game_World_13.Mechanics.Level_Player.Character
         };
 
         // ТОЧКА ВХОДА
-        public static PlayerCharacter Create(CreationMethod method)
+        public static PlayerCharacter? Create(CreationMethod method)
         {
             while (true)
             {
-                PlayerCharacter character = method == CreationMethod.Manual
+                PlayerCharacter? character = method == CreationMethod.Manual
                     ? BuildManual()
                     : BuildChaos();
+
+                // Сессия перехвачена — персонаж не создан
+                if (character == null) return null;
 
                 ShowSummary(character);
 
                 int choice = ConsoleUI.ShowMenu("Подтверждение", new[]
                 {
                     "Принять персонажа",
-                    "Пересоздать (бесплатно)",
+                    "Пересоздать",
                     "Выйти в главное меню"
                 });
 
@@ -48,7 +51,7 @@ namespace Game_World_13.Mechanics.Level_Player.Character
         }
 
         // СБОРКА ПЕРСОНАЖА
-        private static PlayerCharacter BuildManual()
+        private static PlayerCharacter? BuildManual()
         {
             Console.Clear();
             ConsoleUI.WriteHeader("Ручное создание");
@@ -60,13 +63,17 @@ namespace Game_World_13.Mechanics.Level_Player.Character
             c.Race = PickRace();
             ApplyRaceStats(c);
             c.Difficulty = PickDifficulty();
+
+            // Выбрана Проклятая судьба — оболочка перехватила управление
+            if (ShellState.CursedSession) return null;
+
             PickTraits(c);
             c.ApplyTraitEffects();
 
             return c;
         }
 
-        private static PlayerCharacter BuildChaos()
+        private static PlayerCharacter? BuildChaos()
         {
             Console.Clear();
             ConsoleUI.WriteHeader("Режим «Хаос»");
@@ -95,6 +102,14 @@ namespace Game_World_13.Mechanics.Level_Player.Character
             }
 
             c.Difficulty = rolled;
+
+            // Проклятая судьба выпала случайно — сессия всё равно перехватывается
+            if (c.Difficulty == Difficulty.CursedFate)
+            {
+                ShellState.BeginCursedSession();
+                BootSequence.PlayCursedIntro();
+                return null;
+            }
 
             RollTraits(c);
             c.ApplyTraitEffects();
@@ -135,17 +150,23 @@ namespace Game_World_13.Mechanics.Level_Player.Character
                 int choice = ConsoleUI.ShowMenu("Сложность", options);
                 var selected = list[choice];
 
-                if (selected.IsLocked)
+                // Карантин: режим ещё закрыт
+                if (!DifficultyGate.IsAvailable(selected.Difficulty))
                 {
                     DifficultyGate.ShowDenial(selected.Difficulty);
-                    continue;   // возврат к выбору сложности
+                    continue;
+                }
+
+                // Проклятая судьба разблокирована — вход в сессию
+                if (selected.Difficulty == Difficulty.CursedFate)
+                {
+                    ShellState.BeginCursedSession();
+                    BootSequence.PlayCursedIntro();
+                    return selected.Difficulty;
                 }
 
                 Console.WriteLine();
-                var color = selected.Difficulty == Difficulty.CursedFate
-                    ? ConsoleColor.DarkRed
-                    : ConsoleColor.DarkGray;
-                ConsoleUI.WriteLineColored($"«{selected.AtmosphericQuote}»", color);
+                ConsoleUI.WriteLineColored($"«{selected.AtmosphericQuote}»", ConsoleColor.DarkGray);
                 ConsoleUI.Pause();
 
                 return selected.Difficulty;

@@ -30,6 +30,9 @@ namespace Game_World_13.Data
             ["metal"] = new ItemData { Id = "metal", Name = "Металл", Category = ItemCategory.Resource, Weight = 1.0, Description = "Материал для крафта и ремонта." }
         };
 
+        /// <summary>Есть ли предмет с таким Id</summary>
+        public static bool Has(string id) => _items.ContainsKey(id);
+
         // Прототип из базы (не менять!)
         public static ItemData Get(string id) => _items[id];
 
