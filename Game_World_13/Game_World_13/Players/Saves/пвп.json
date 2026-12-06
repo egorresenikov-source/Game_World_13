@@ -1,9 +1,9 @@
 {
   "Version": 1,
-  "SavedAt": "2026-12-06T14:38:35.9090408+03:00",
+  "SavedAt": "2026-12-06T17:54:41.4279213+03:00",
   "LocationId": "delta_working",
-  "ZoneId": "living",
-  "TotalHours": 11,
+  "ZoneId": "tech",
+  "TotalHours": 21,
   "Zones": [
     {
       "Id": "gate",
@@ -11,23 +11,14 @@
     },
     {
       "Id": "living",
-      "Items": [
-        {
-          "Id": "bandage",
-          "Quantity": 2
-        },
-        {
-          "Id": "water",
-          "Quantity": 2
-        }
-      ]
+      "Items": []
     },
     {
       "Id": "storage",
       "Items": [
         {
           "Id": "food",
-          "Quantity": 5
+          "Quantity": 4
         },
         {
           "Id": "water",
@@ -35,11 +26,7 @@
         },
         {
           "Id": "metal",
-          "Quantity": 5
-        },
-        {
-          "Id": "rags",
-          "Quantity": 1
+          "Quantity": 4
         }
       ]
     },
@@ -47,16 +34,8 @@
       "Id": "tech",
       "Items": [
         {
-          "Id": "vest",
-          "Quantity": 1
-        },
-        {
-          "Id": "pistol",
-          "Quantity": 1
-        },
-        {
           "Id": "ammo",
-          "Quantity": 20
+          "Quantity": 19
         },
         {
           "Id": "medkit",
@@ -77,8 +56,8 @@
   "HP": 20,
   "Stability": 100,
   "Hunger": 88,
-  "Thirst": 76,
-  "Fatigue": 12,
+  "Thirst": 46,
+  "Fatigue": 8,
   "HoursWithoutFood": 0,
   "HoursWithoutWater": 0,
   "Credits": 50,
@@ -100,6 +79,34 @@
     },
     {
       "Id": "socks",
+      "Quantity": 1
+    },
+    {
+      "Id": "bandage",
+      "Quantity": 2
+    },
+    {
+      "Id": "water",
+      "Quantity": 1
+    },
+    {
+      "Id": "metal",
+      "Quantity": 1
+    },
+    {
+      "Id": "rags",
+      "Quantity": 1
+    },
+    {
+      "Id": "pistol",
+      "Quantity": 1
+    },
+    {
+      "Id": "vest",
+      "Quantity": 1
+    },
+    {
+      "Id": "ammo",
       "Quantity": 1
     }
   ]

@@ -1,4 +1,5 @@
 ﻿using System;
+using Game_World_13.Mechanics.Equipment;
 
 namespace Game_World_13.Mechanics.Item
 {
@@ -40,5 +41,11 @@ namespace Game_World_13.Mechanics.Item
             if (!HasDurability) return;
             Durability = Math.Min(MaxDurability, Durability + amount);
         }
+
+        // Слот экипировки (куда можно надеть). None = не экипируется.
+        public EquipmentSlot Slot { get; set; } = EquipmentSlot.None;
+
+        // Можно ли экипировать
+        public bool CanEquip => Slot != EquipmentSlot.None;
     }
 }

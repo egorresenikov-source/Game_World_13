@@ -7,6 +7,7 @@ using Game_World_13.Mechanics.Inventory;
 using Game_World_13.Mechanics.Item;
 using Game_World_13.Mechanics.Level_Player.Character;
 using Game_World_13.Players;
+using Game_World_13.Mechanics.Equipment;
 
 namespace Game_World_13.World.Locations
 {
@@ -44,10 +45,11 @@ namespace Game_World_13.World.Locations
 
                 Console.WriteLine();
                 int choice = ConsoleUI.ShowMenu("Действие", new[]
-                {
+{
                     "Обыскать зону",
                     "Перейти в другую зону",
                     "Инвентарь",
+                    "Экипировка",
                     "Лист персонажа",
                     "Отдохнуть (8 часов)",
                     "Сохранить игру",
@@ -59,14 +61,15 @@ namespace Game_World_13.World.Locations
                     case 0: Search(c, zone); break;
                     case 1: Move(c, location); break;
                     case 2: InventoryScreen.Show(c); break;
-                    case 3:
+                    case 3: EquipmentScreen.Show(c); break;
+                    case 4:
                         Console.Clear();
                         CharacterCreator.ShowSummary(c);
                         ConsoleUI.Pause();
                         break;
-                    case 4: Rest(c, zone); break;
-                    case 5: SaveScreen.Save(c); break;
-                    case 6:
+                    case 5: Rest(c, zone); break;
+                    case 6: SaveScreen.Save(c); break;
+                    case 7:
                         {
                             if (ShellState.CursedSession) ShellState.Crash();
 

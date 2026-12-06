@@ -32,7 +32,6 @@ namespace Game_World_13.Mechanics.Inventory
                     return;
                 }
 
-                // Плоский список для нумерации + вывод по категориям
                 var flat = new List<ItemData>();
                 var groups = c.Inventory.Items.GroupBy(i => i.Category).OrderBy(g => g.Key);
 
@@ -42,7 +41,6 @@ namespace Game_World_13.Mechanics.Inventory
                     foreach (var item in g)
                     {
                         flat.Add(item);
-
                         string qty = item.Quantity > 1 ? $" x{item.Quantity}" : "";
 
                         // Состояние прочности
@@ -64,7 +62,6 @@ namespace Game_World_13.Mechanics.Inventory
             }
         }
 
-        // Версия инвентаря 0.0.6
         private static void ItemAction(PlayerCharacter c, ItemData item)
         {
             Console.Clear();
@@ -123,7 +120,6 @@ namespace Game_World_13.Mechanics.Inventory
             ConsoleUI.Pause();
         }
 
-        // Начальная версия ремонта.
         private static void RepairMenu(PlayerCharacter c, ItemData item)
         {
             Console.Clear();

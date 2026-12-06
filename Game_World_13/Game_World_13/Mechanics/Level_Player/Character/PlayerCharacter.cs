@@ -1,7 +1,9 @@
-﻿using Game_World_13.Effects;
+﻿using Game_World_13.Data;
+using Game_World_13.Effects;
 using Game_World_13.Mechanics.Economy;
-using Game_World_13.Data;
+using Game_World_13.Mechanics.Equipment;
 using Game_World_13.Mechanics.Inventory;
+using Game_World_13.Mechanics.Item;
 using Game_World_13.World.Locations;
 using System.Collections.Generic;
 using System.Linq;
@@ -41,6 +43,9 @@ namespace Game_World_13.Mechanics.Level_Player.Character
         // Инвентарь.
         public PlayerInventory Inventory { get; set; }
 
+        // Экипировка.
+        public EquipmentSet Equipment { get; set; }
+
         // Кошелёк.
         public long Credits { get; set; }
 
@@ -51,6 +56,7 @@ namespace Game_World_13.Mechanics.Level_Player.Character
             NegativeTraits = new List<Trait>();
             Phobias = new List<string>();
             Inventory = new PlayerInventory();
+            Equipment = new EquipmentSet();
 
             // Значения по умолчанию.
             HP = 20;
@@ -136,5 +142,47 @@ namespace Game_World_13.Mechanics.Level_Player.Character
         public Zone? CurrentZone => CurrentLocation?.FindZone(CurrentZoneId);
         public int Day => TotalHours / 24 + 1;
         public int Hour => TotalHours % 24;
+
+        // Надеть предмет из инвентаря. Возвращает false если нельзя.
+        public bool TryEquip(ItemData item)
+        {
+            if (!item.CanEquip) return false;
+            if (!Inventory.Has(item.Id)) return false;
+
+            // Если слот занят — снимаем предыдущее в инвентарь
+            var previous = Equipment.Get(item.Slot);
+            if (previous != null)
+            {
+                Inventory.Add(previous);
+            }
+
+            // Берём один экземпляр из инвентаря и надеваем
+            Inventory.Remove(item.Id, 1);
+
+            // Создаём новый экземпляр для слота экипировки
+            var equipped = Data.ItemDatabase.Create(item.Id, 1);
+            equipped.Durability = item.Durability;  // сохраняем прочность
+            Equipment.Equip(item.Slot, equipped);
+
+            return true;
+        }
+
+        // Снять предмет со слота. Возвращает false если слот пуст или не влезает.
+        public bool TryUnequip(EquipmentSlot slot)
+        {
+            var item = Equipment.Get(slot);
+            if (item == null) return false;
+
+            // Проверяем, влезет ли в инвентарь
+            if (item.TotalWeight > FreeWeight + Equipment.TotalWeight)
+                return false;
+
+            // Снимаем и кладём в инвентарь
+            var removed = Equipment.Unequip(slot);
+            if (removed != null)
+                Inventory.Add(removed);
+
+            return true;
+        }
     }
 }

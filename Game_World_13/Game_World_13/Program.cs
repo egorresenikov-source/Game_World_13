@@ -7,6 +7,7 @@ using Game_World_13.Mechanics.Hunger;
 using Game_World_13.Mechanics.Thirst;
 using Game_World_13.Players;
 using Game_World_13.World.Locations;
+using Game_World_13.Mechanics.Equipment;
 using System;
 
 // TODO: Чистка кода... Потом, но важно, что просто пипец... По факту... Ооооооочень долгий и самый далёкий ящик... Лично сделать нет времени и сил, поэтому запрягу второго разработчика... :)
@@ -106,6 +107,7 @@ namespace Game_World_13
                 int choice = ConsoleUI.ShowMenu("Действие", new[]
 {
                     "Инвентарь",
+                    "Экипировка",
                     "Лист персонажа",
                     "Ждать (1 час)",
                     "Отдохнуть (8 часов)",
@@ -115,16 +117,16 @@ namespace Game_World_13
 
                 switch (choice)
                 {
-                    case 0: InventoryScreen.Show(c); break;
-                    case 1:
+                    case 1: EquipmentScreen.Show(c); break;
+                    case 2:
                         Console.Clear();
                         CharacterCreator.ShowSummary(c);
                         ConsoleUI.Pause();
                         break;
-                    case 2: GameTime.Advance(c, 1); break;
-                    case 3: GameTime.Sleep(c, 8); break;
-                    case 4: SaveScreen.Save(c); break;
-                    case 5:
+                    case 3: GameTime.Advance(c, 1); break;
+                    case 4: GameTime.Sleep(c, 8); break;
+                    case 5: SaveScreen.Save(c); break;
+                    case 6:
                         {
                             int save = ConsoleUI.ShowMenu("Сохранить перед выходом?", new[] { "Да", "Нет" });
                             if (save == 0) SaveScreen.Save(c);
