@@ -10,6 +10,7 @@
         Cloth,        // одежда
         Mask,         // маски
         Artifact,     // артефакты
-        Resource      // материалы
+        Resource,     // материалы
+        Tool          // инструменты
     }
 }

@@ -1,0 +1,106 @@
+{
+  "Version": 1,
+  "SavedAt": "2026-12-06T14:38:35.9090408+03:00",
+  "LocationId": "delta_working",
+  "ZoneId": "living",
+  "TotalHours": 11,
+  "Zones": [
+    {
+      "Id": "gate",
+      "Items": []
+    },
+    {
+      "Id": "living",
+      "Items": [
+        {
+          "Id": "bandage",
+          "Quantity": 2
+        },
+        {
+          "Id": "water",
+          "Quantity": 2
+        }
+      ]
+    },
+    {
+      "Id": "storage",
+      "Items": [
+        {
+          "Id": "food",
+          "Quantity": 5
+        },
+        {
+          "Id": "water",
+          "Quantity": 3
+        },
+        {
+          "Id": "metal",
+          "Quantity": 5
+        },
+        {
+          "Id": "rags",
+          "Quantity": 1
+        }
+      ]
+    },
+    {
+      "Id": "tech",
+      "Items": [
+        {
+          "Id": "vest",
+          "Quantity": 1
+        },
+        {
+          "Id": "pistol",
+          "Quantity": 1
+        },
+        {
+          "Id": "ammo",
+          "Quantity": 20
+        },
+        {
+          "Id": "medkit",
+          "Quantity": 2
+        },
+        {
+          "Id": "metal",
+          "Quantity": 3
+        }
+      ]
+    }
+  ],
+  "Name": "пвп",
+  "Gender": "Male",
+  "Race": "Human",
+  "Difficulty": "Easy",
+  "CreationMethod": "Manual",
+  "HP": 20,
+  "Stability": 100,
+  "Hunger": 88,
+  "Thirst": 76,
+  "Fatigue": 12,
+  "HoursWithoutFood": 0,
+  "HoursWithoutWater": 0,
+  "Credits": 50,
+  "PositiveTraits": [],
+  "NegativeTraits": [],
+  "Phobias": [],
+  "Inventory": [
+    {
+      "Id": "cotton_jacket",
+      "Quantity": 1
+    },
+    {
+      "Id": "cotton_trousers",
+      "Quantity": 1
+    },
+    {
+      "Id": "sneakers",
+      "Quantity": 1
+    },
+    {
+      "Id": "socks",
+      "Quantity": 1
+    }
+  ]
+}

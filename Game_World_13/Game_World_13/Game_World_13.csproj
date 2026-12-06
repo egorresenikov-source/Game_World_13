@@ -29,7 +29,6 @@
     <Folder Include="Equipment\Weapons\Magic_Weapons\" />
     <Folder Include="Equipment\Weapons\Melee_Weapons\" />
     <Folder Include="Equipment\Weapons\Ranged_Weapons\" />
-    <Folder Include="Mechanics\Craft\" />
     <Folder Include="Mechanics\Dream\" />
     <Folder Include="Mechanics\Improvements\" />
     <Folder Include="Mechanics\Item\Basic_Consumables\" />

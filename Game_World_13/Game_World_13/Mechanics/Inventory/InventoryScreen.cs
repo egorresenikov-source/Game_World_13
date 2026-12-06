@@ -4,6 +4,7 @@ using System.Linq;
 using Game_World_13.Core;
 using Game_World_13.Mechanics.Item;
 using Game_World_13.Mechanics.Level_Player.Character;
+using Game_World_13.Mechanics.Craft;
 
 namespace Game_World_13.Mechanics.Inventory
 {
@@ -41,8 +42,17 @@ namespace Game_World_13.Mechanics.Inventory
                     foreach (var item in g)
                     {
                         flat.Add(item);
+
                         string qty = item.Quantity > 1 ? $" x{item.Quantity}" : "";
-                        Console.WriteLine($"    {flat.Count}. {item.Name}{qty} — {item.TotalWeight:0.##} кг");
+
+                        // Состояние прочности
+                        string state = "";
+                        if (item.IsBroken)
+                            state = " [СЛОМАНО]";
+                        else if (item.HasDurability && item.Durability < item.MaxDurability)
+                            state = $" [{item.Durability}/{item.MaxDurability}]";
+
+                        Console.WriteLine($"    {flat.Count}. {item.Name}{qty} — {item.TotalWeight:0.##} кг{state}");
                     }
                     Console.WriteLine();
                 }
@@ -54,6 +64,7 @@ namespace Game_World_13.Mechanics.Inventory
             }
         }
 
+        // Версия инвентаря 0.0.6
         private static void ItemAction(PlayerCharacter c, ItemData item)
         {
             Console.Clear();
@@ -62,12 +73,17 @@ namespace Game_World_13.Mechanics.Inventory
             Console.WriteLine($"  Категория:  {ItemCategoryNames.GetName(item.Category)}");
             Console.WriteLine($"  Количество: {item.Quantity}");
             Console.WriteLine($"  Вес:        {item.Weight:0.##} кг/шт — {item.TotalWeight:0.##} кг всего");
+
+            if (item.HasDurability)
+                Console.WriteLine($"  Прочность:  {item.Durability}/{item.MaxDurability}");
+
             Console.WriteLine();
             Console.WriteLine($"  {item.Description}");
             Console.WriteLine();
 
             var options = new List<string>();
             if (ItemUse.IsUsable(item.Id)) options.Add("Использовать");
+            if (RepairSystem.CanRepair(c, item)) options.Add("Починить");
             options.Add("Выбросить");
             options.Add("Назад");
 
@@ -92,12 +108,45 @@ namespace Game_World_13.Mechanics.Inventory
                 return;
             }
 
+            if (action == "Починить")
+            {
+                RepairMenu(c, item);
+                return;
+            }
+
             // Выбросить
             int count = ConsoleUI.ReadInt("Сколько выбросить (0 — отмена)", 0, item.Quantity);
             if (count == 0) return;
 
             int removed = c.Inventory.Remove(item.Id, count);
             ConsoleUI.WriteLineColored($"  Выброшено: {item.Name} x{removed}", ConsoleColor.DarkYellow);
+            ConsoleUI.Pause();
+        }
+
+        // Начальная версия ремонта.
+        private static void RepairMenu(PlayerCharacter c, ItemData item)
+        {
+            Console.Clear();
+            ConsoleUI.WriteHeader($"Ремонт: {item.Name}");
+
+            Console.WriteLine($"  Прочность: {item.Durability}/{item.MaxDurability}");
+            Console.WriteLine("  Нужна заплатка (тряпка или бинт) и иголка.");
+            Console.WriteLine();
+
+            var materials = new List<(string Id, string Name)>();
+            if (c.Inventory.Has("rags")) materials.Add(("rags", "Тряпка (+25)"));
+            if (c.Inventory.Has("bandage")) materials.Add(("bandage", "Бинт (+15)"));
+            materials.Add(("", "Отмена"));
+
+            string[] options = materials.Select(m => m.Name).ToArray();
+            int choice = ConsoleUI.ShowMenu("Выбор материала", options);
+
+            var selected = materials[choice];
+            if (selected.Id == "") return;
+
+            string result = RepairSystem.RepairClothing(c, item.Id, selected.Id);
+            ConsoleUI.WriteLineColored($"  {result}",
+                result.StartsWith("Заплатка") ? ConsoleColor.Green : ConsoleColor.DarkYellow);
             ConsoleUI.Pause();
         }
     }

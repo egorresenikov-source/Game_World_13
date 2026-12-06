@@ -1,4 +1,6 @@
-﻿namespace Game_World_13.Mechanics.Item
+﻿using System;
+
+namespace Game_World_13.Mechanics.Item
 {
     // Предмет. Используется и как прототип в базе, и как экземпляр в инвентаре!!!
     public class ItemData
@@ -13,5 +15,30 @@
 
         // Вес всей пачки.
         public double TotalWeight => Weight * Quantity;
+
+        // Прочность.
+
+        // Максимальная прочность. 0 = прочность не применяется.
+        public int MaxDurability { get; set; }
+
+        // Текущая прочность.
+        public int Durability { get; set; }
+
+        public bool HasDurability => MaxDurability > 0;
+        public bool IsBroken => HasDurability && Durability <= 0;
+
+        // Износ. Вызывается источниками износа.
+        public void ApplyWear(int amount)
+        {
+            if (!HasDurability) return;
+            Durability = Math.Max(0, Durability - amount);
+        }
+
+        // Ремонт/заплатка.
+        public void Repair(int amount)
+        {
+            if (!HasDurability) return;
+            Durability = Math.Min(MaxDurability, Durability + amount);
+        }
     }
 }

@@ -14,6 +14,7 @@
             ItemCategory.Mask => "Маски",
             ItemCategory.Artifact => "Артефакты",
             ItemCategory.Resource => "Материалы",
+            ItemCategory.Tool => "Инструменты",
             _ => category.ToString()
         };
     }
