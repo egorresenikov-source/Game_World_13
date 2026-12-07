@@ -30,7 +30,7 @@ namespace Game_World_13.Mechanics.Level_Player.Character
         public int Hunger { get; set; }     // Сытость (0-100)
         public int Thirst { get; set; }     // Вода (0-100)
         public int Fatigue { get; set; }    // Усталость (0-100)
-        
+
         // Счётчики голода/жажды (для урона по времени)
         public int HoursWithoutFood { get; set; }
         public int HoursWithoutWater { get; set; }
@@ -40,7 +40,7 @@ namespace Game_World_13.Mechanics.Level_Player.Character
         public List<Trait> NegativeTraits { get; set; }
         public List<string> Phobias { get; set; }
 
-        // Инвентарь.
+        // Инвентарь — представление карманов и рук, не хранилище.
         public PlayerInventory Inventory { get; set; }
 
         // Экипировка.
@@ -55,8 +55,9 @@ namespace Game_World_13.Mechanics.Level_Player.Character
             PositiveTraits = new List<Trait>();
             NegativeTraits = new List<Trait>();
             Phobias = new List<string>();
-            Inventory = new PlayerInventory();
             Equipment = new EquipmentSet();
+            Inventory = new PlayerInventory();
+            Inventory.Bind(Equipment);
 
             // Значения по умолчанию.
             HP = 20;
@@ -98,29 +99,67 @@ namespace Game_World_13.Mechanics.Level_Player.Character
             return EffectCalculator.GetCarryWeight(this);
         }
 
-        // Текущий вес.
-        public double CurrentWeight => Inventory.TotalWeight;
+        // Текущий вес: надетое вместе с содержимым карманов и рук.
+        public double CurrentWeight => Equipment.TotalWeight;
 
         // Сколько ещё можно поднять.
         public double FreeWeight => GetMaxCarryWeight() - CurrentWeight;
 
         public bool IsOverloaded() => CurrentWeight > GetMaxCarryWeight();
 
-        // Подобрать предмет с проверкой веса. false — не влезает.
-        public bool TryPickUp(string id, int quantity = 1)
+        // Подобрать с проверкой веса и места.
+        public bool TryPickUpInstance(ItemData item)
         {
-            var item = ItemDatabase.Create(id, quantity);
             if (item.TotalWeight > FreeWeight) return false;
+            return Inventory.Add(item);
+        }
 
-            Inventory.Add(item);
+        public bool TryPickUp(string id, int quantity = 1)
+            => TryPickUpInstance(ItemDatabase.Create(id, quantity));
+
+        // Выдать предмет (сюжет, лут). Место нужно, вес — нет.
+        public bool Give(string id, int quantity = 1)
+            => Inventory.Add(ItemDatabase.Create(id, quantity));
+
+        // Надеть конкретный экземпляр из кармана или руки.
+        public bool TryEquip(ItemData item)
+        {
+            if (!item.CanEquip) return false;
+            if (!Inventory.ExtractInstance(item)) return false;
+
+            var previous = Equipment.Get(item.Slot);
+            if (previous != null)
+            {
+                Equipment.Unequip(item.Slot);
+                if (!Inventory.Add(previous))
+                {
+                    Equipment.Equip(item.Slot, previous);   // откат
+                    Inventory.Add(item);
+                    return false;
+                }
+            }
+
+            Equipment.Equip(item.Slot, item);
             return true;
         }
 
-        // Выдать предмет без проверки веса (стартовый набор, сюжет)
-        public void Give(string id, int quantity = 1)
-            => Inventory.Add(ItemDatabase.Create(id, quantity));
+        // Снять. Предмет вместе с содержимым идёт в карманы или руки.
+        public bool TryUnequip(EquipmentSlot slot)
+        {
+            var item = Equipment.Get(slot);
+            if (item == null) return false;
 
-        // Подсчёт суммы очков черт (положительные - отрицательные)
+            Equipment.Unequip(slot);
+            if (!Inventory.Add(item))
+            {
+                Equipment.Equip(slot, item);   // откат
+                return false;
+            }
+
+            return true;
+        }
+
+        // Подсчёт суммы очков черт (положительные - отрицательные).
         public int CalculateTraitPoints()
         {
             int positive = PositiveTraits.Sum(t => t.Cost);
@@ -142,47 +181,5 @@ namespace Game_World_13.Mechanics.Level_Player.Character
         public Zone? CurrentZone => CurrentLocation?.FindZone(CurrentZoneId);
         public int Day => TotalHours / 24 + 1;
         public int Hour => TotalHours % 24;
-
-        // Надеть предмет из инвентаря. Возвращает false если нельзя.
-        public bool TryEquip(ItemData item)
-        {
-            if (!item.CanEquip) return false;
-            if (!Inventory.Has(item.Id)) return false;
-
-            // Если слот занят — снимаем предыдущее в инвентарь
-            var previous = Equipment.Get(item.Slot);
-            if (previous != null)
-            {
-                Inventory.Add(previous);
-            }
-
-            // Берём один экземпляр из инвентаря и надеваем
-            Inventory.Remove(item.Id, 1);
-
-            // Создаём новый экземпляр для слота экипировки
-            var equipped = Data.ItemDatabase.Create(item.Id, 1);
-            equipped.Durability = item.Durability;  // сохраняем прочность
-            Equipment.Equip(item.Slot, equipped);
-
-            return true;
-        }
-
-        // Снять предмет со слота. Возвращает false если слот пуст или не влезает.
-        public bool TryUnequip(EquipmentSlot slot)
-        {
-            var item = Equipment.Get(slot);
-            if (item == null) return false;
-
-            // Проверяем, влезет ли в инвентарь
-            if (item.TotalWeight > FreeWeight + Equipment.TotalWeight)
-                return false;
-
-            // Снимаем и кладём в инвентарь
-            var removed = Equipment.Unequip(slot);
-            if (removed != null)
-                Inventory.Add(removed);
-
-            return true;
-        }
     }
 }

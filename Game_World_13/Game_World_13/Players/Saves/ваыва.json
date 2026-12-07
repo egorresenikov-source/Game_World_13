@@ -1,0 +1,123 @@
+{
+  "Version": 1,
+  "SavedAt": "2026-12-07T18:59:54.9699685+03:00",
+  "LocationId": "delta_working",
+  "ZoneId": "living",
+  "TotalHours": 9,
+  "Zones": [
+    {
+      "Id": "gate",
+      "Items": []
+    },
+    {
+      "Id": "living",
+      "Items": [
+        {
+          "Id": "cotton_trousers",
+          "Quantity": 1,
+          "Durability": 0
+        },
+        {
+          "Id": "sneakers",
+          "Quantity": 1,
+          "Durability": 0
+        },
+        {
+          "Id": "bandage",
+          "Quantity": 2,
+          "Durability": 0
+        },
+        {
+          "Id": "water",
+          "Quantity": 2,
+          "Durability": 0
+        },
+        {
+          "Id": "socks",
+          "Quantity": 1,
+          "Durability": 0
+        }
+      ]
+    },
+    {
+      "Id": "storage",
+      "Items": [
+        {
+          "Id": "food",
+          "Quantity": 5,
+          "Durability": 0
+        },
+        {
+          "Id": "water",
+          "Quantity": 3,
+          "Durability": 0
+        },
+        {
+          "Id": "metal",
+          "Quantity": 5,
+          "Durability": 0
+        },
+        {
+          "Id": "rags",
+          "Quantity": 1,
+          "Durability": 0
+        }
+      ]
+    },
+    {
+      "Id": "tech",
+      "Items": [
+        {
+          "Id": "vest",
+          "Quantity": 1,
+          "Durability": 0
+        },
+        {
+          "Id": "pistol",
+          "Quantity": 1,
+          "Durability": 0
+        },
+        {
+          "Id": "ammo",
+          "Quantity": 20,
+          "Durability": 0
+        },
+        {
+          "Id": "medkit",
+          "Quantity": 2,
+          "Durability": 0
+        },
+        {
+          "Id": "metal",
+          "Quantity": 3,
+          "Durability": 0
+        }
+      ]
+    }
+  ],
+  "Name": "ваыва",
+  "Gender": "Male",
+  "Race": "Human",
+  "Difficulty": "Easy",
+  "CreationMethod": "Manual",
+  "HP": 20,
+  "Stability": 100,
+  "Hunger": 96,
+  "Thirst": 92,
+  "Fatigue": 4,
+  "HoursWithoutFood": 0,
+  "HoursWithoutWater": 0,
+  "Credits": 50,
+  "PositiveTraits": [],
+  "NegativeTraits": [],
+  "Phobias": [],
+  "Inventory": [],
+  "Equipment": [
+    {
+      "Slot": "Torso",
+      "Id": "cotton_jacket",
+      "Durability": 40,
+      "Contents": []
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Game_World_13.Mechanics.Equipment;
 using Game_World_13.Mechanics.Level_Player.Character;
 
 namespace Game_World_13.Players
@@ -35,13 +36,36 @@ namespace Game_World_13.Players
         public List<string> NegativeTraits { get; set; } = new();
         public List<string> Phobias { get; set; } = new();
 
+        // Устарело: предметы теперь живут внутри Equipment. Оставлено для чтения старых файлов.
         public List<ItemSave> Inventory { get; set; } = new();
+
+        // Надетое и то, что в руках. Без этого вещи в слотах теряются при загрузке.
+        public List<EquipSave> Equipment { get; set; } = new();
     }
 
+    // Снимок предмета. Contents — то, что лежит внутри него.
     public class ItemSave
     {
         public string Id { get; set; } = string.Empty;
         public int Quantity { get; set; }
+        public int Durability { get; set; }
+        public List<ItemSave> Contents { get; set; } = new();
+    }
+
+    // Один занятый слот экипировки.
+    public class EquipSave
+    {
+        public EquipmentSlot Slot { get; set; }
+        public string Id { get; set; } = string.Empty;
+        public int Durability { get; set; }
+        public List<ItemSave> Contents { get; set; } = new();
+    }
+
+    // Содержимое зоны, которое осталось лежать.
+    public class ZoneSave
+    {
+        public string Id { get; set; } = string.Empty;
+        public List<ItemSave> Items { get; set; } = new();
     }
 
     // Запись в списке сохранений. Data = null — файл битый.
@@ -50,11 +74,5 @@ namespace Game_World_13.Players
         public string FilePath { get; set; } = string.Empty;
         public string FileName { get; set; } = string.Empty;
         public SaveData? Data { get; set; }
-    }
-
-    public class ZoneSave
-    {
-        public string Id { get; set; } = string.Empty;
-        public List<ItemSave> Items { get; set; } = new();
     }
 }

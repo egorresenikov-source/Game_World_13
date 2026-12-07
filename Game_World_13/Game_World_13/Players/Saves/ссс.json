@@ -1,0 +1,138 @@
+{
+  "Version": 1,
+  "SavedAt": "2026-12-07T22:18:56.9079401+03:00",
+  "LocationId": "delta_working",
+  "ZoneId": "living",
+  "TotalHours": 9,
+  "Zones": [
+    {
+      "Id": "gate",
+      "Items": []
+    },
+    {
+      "Id": "living",
+      "Items": [
+        {
+          "Id": "cotton_trousers",
+          "Quantity": 1,
+          "Durability": 35,
+          "Contents": []
+        },
+        {
+          "Id": "sneakers",
+          "Quantity": 1,
+          "Durability": 30,
+          "Contents": []
+        },
+        {
+          "Id": "bandage",
+          "Quantity": 2,
+          "Durability": 0,
+          "Contents": []
+        }
+      ]
+    },
+    {
+      "Id": "storage",
+      "Items": [
+        {
+          "Id": "food",
+          "Quantity": 5,
+          "Durability": 0,
+          "Contents": []
+        },
+        {
+          "Id": "water",
+          "Quantity": 3,
+          "Durability": 0,
+          "Contents": []
+        },
+        {
+          "Id": "metal",
+          "Quantity": 5,
+          "Durability": 0,
+          "Contents": []
+        },
+        {
+          "Id": "rags",
+          "Quantity": 1,
+          "Durability": 10,
+          "Contents": []
+        }
+      ]
+    },
+    {
+      "Id": "tech",
+      "Items": [
+        {
+          "Id": "vest",
+          "Quantity": 1,
+          "Durability": 60,
+          "Contents": []
+        },
+        {
+          "Id": "pistol",
+          "Quantity": 1,
+          "Durability": 50,
+          "Contents": []
+        },
+        {
+          "Id": "ammo",
+          "Quantity": 20,
+          "Durability": 0,
+          "Contents": []
+        },
+        {
+          "Id": "medkit",
+          "Quantity": 2,
+          "Durability": 0,
+          "Contents": []
+        },
+        {
+          "Id": "metal",
+          "Quantity": 3,
+          "Durability": 0,
+          "Contents": []
+        }
+      ]
+    }
+  ],
+  "Name": "ссс",
+  "Gender": "Male",
+  "Race": "Human",
+  "Difficulty": "Easy",
+  "CreationMethod": "Manual",
+  "HP": 20,
+  "Stability": 100,
+  "Hunger": 96,
+  "Thirst": 100,
+  "Fatigue": 4,
+  "HoursWithoutFood": 0,
+  "HoursWithoutWater": 0,
+  "Credits": 50,
+  "PositiveTraits": [],
+  "NegativeTraits": [],
+  "Phobias": [],
+  "Inventory": [],
+  "Equipment": [
+    {
+      "Slot": "MainHand",
+      "Id": "cotton_jacket",
+      "Durability": 40,
+      "Contents": [
+        {
+          "Id": "socks",
+          "Quantity": 1,
+          "Durability": 15,
+          "Contents": []
+        },
+        {
+          "Id": "water",
+          "Quantity": 1,
+          "Durability": 0,
+          "Contents": []
+        }
+      ]
+    }
+  ]
+}

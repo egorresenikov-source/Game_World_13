@@ -37,9 +37,7 @@ namespace Game_World_13.World.Locations
                 Console.WriteLine();
                 ConsoleUI.WriteLineColored($"  {zone.Description}", ConsoleColor.Gray);
                 Console.WriteLine();
-
-                if (zone.Contents.Count > 0)
-                    ConsoleUI.WriteLineColored("  Здесь что-то есть.", ConsoleColor.DarkYellow);
+               
                 if (c.IsOverloaded())
                     ConsoleUI.WriteLineColored("  ПЕРЕГРУЗ", ConsoleColor.Red);
 
@@ -153,20 +151,37 @@ namespace Game_World_13.World.Locations
 
         private static void Take(PlayerCharacter c, Zone zone, ItemData item)
         {
-            int maxByWeight = (int)Math.Floor(c.FreeWeight / item.Weight);
+            int maxByWeight = item.Weight > 0
+                ? (int)Math.Floor(c.FreeWeight / item.Weight)
+                : item.Quantity;
+
             int max = Math.Min(item.Quantity, Math.Max(0, maxByWeight));
+
+            // Если руки заняты — нужен карман, который примет именно этот предмет
+            if (!c.Inventory.HandsFree && item.Weight > 0)
+            {
+                int maxBySpace = (int)Math.Floor(c.Inventory.FreeSpaceFor(item) / item.Weight);
+                max = Math.Min(max, Math.Max(0, maxBySpace));
+            }
 
             if (max == 0)
             {
-                ConsoleUI.WriteLineColored("  Не поднять. Освободи место.", ConsoleColor.Red);
+                ConsoleUI.WriteLineColored("  Я не могу положить сюда.", ConsoleColor.Red);
                 ConsoleUI.Pause();
                 return;
             }
 
-            int count = ConsoleUI.ReadInt($"Сколько взять (0 — отмена)", 0, max);
+            int count = ConsoleUI.ReadInt("Сколько взять (0 — отмена)", 0, max);
             if (count == 0) return;
 
-            c.Give(item.Id, count);
+            var taken = item.Clone(count);
+            if (!c.TryPickUpInstance(taken))
+            {
+                ConsoleUI.WriteLineColored("  Я не могу положить сюда.", ConsoleColor.Red);
+                ConsoleUI.Pause();
+                return;
+            }
+
             item.Quantity -= count;
             if (item.Quantity <= 0) zone.Contents.Remove(item);
 

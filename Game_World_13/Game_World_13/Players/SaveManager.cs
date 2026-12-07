@@ -37,8 +37,8 @@ namespace Game_World_13.Players
         private static readonly JsonSerializerOptions Options = new()
         {
             WriteIndented = true,
-            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,   // чтобы кириллица не превращалась в \uXXXX
-            Converters = { new JsonStringEnumConverter() }           // enum как строки, а не числа. 
+            Encoder = JavaScriptEncoder.UnsafeRelaxedJsonEscaping,
+            Converters = { new JsonStringEnumConverter() }
         };
 
         public static string GetPath(string characterName)
@@ -74,14 +74,22 @@ namespace Game_World_13.Players
                 LocationId = c.CurrentLocation?.Id ?? "",
                 ZoneId = c.CurrentZoneId,
                 TotalHours = c.TotalHours,
+
                 Zones = c.CurrentLocation?.Zones.Select(z => new ZoneSave
                 {
                     Id = z.Id,
-                    Items = z.Contents.Select(i => new ItemSave { Id = i.Id, Quantity = i.Quantity }).ToList()
+                    Items = z.Contents.Select(ToSave).ToList()
                 }).ToList() ?? new(),
-                Inventory = c.Inventory.Items
-                    .Select(i => new ItemSave { Id = i.Id, Quantity = i.Quantity })
-                    .ToList()
+
+                // Всё, что несём, живёт внутри экипировки. Отдельный Inventory не пишем.
+                Equipment = c.Equipment.GetAll()
+                    .Select(e => new EquipSave
+                    {
+                        Slot = e.Slot,
+                        Id = e.Item.Id,
+                        Durability = e.Item.Durability,
+                        Contents = e.Item.Contents.Select(ToSave).ToList()
+                    }).ToList()
             };
 
             File.WriteAllText(GetPath(c.Name), JsonSerializer.Serialize(data, Options));
@@ -149,10 +157,21 @@ namespace Game_World_13.Players
             c.HoursWithoutFood = data.HoursWithoutFood;
             c.HoursWithoutWater = data.HoursWithoutWater;
 
-            foreach (var item in data.Inventory)
+            // Надетое вместе с содержимым карманов и рук
+            foreach (var saved in data.Equipment)
             {
-                if (item.Quantity > 0 && ItemDatabase.Has(item.Id))
-                    c.Inventory.Add(ItemDatabase.Create(item.Id, item.Quantity));
+                if (!ItemDatabase.Has(saved.Id)) continue;
+
+                var item = ItemDatabase.Create(saved.Id, 1);
+                item.Durability = Math.Clamp(saved.Durability, 0, item.MaxDurability);
+
+                foreach (var inner in saved.Contents)
+                {
+                    var content = FromSave(inner);
+                    if (content != null) item.Contents.Add(content);
+                }
+
+                c.Equipment.Equip(saved.Slot, item);
             }
 
             c.ApplyTraitEffects();                      // MaxHP пересчитывается из черт
@@ -166,7 +185,7 @@ namespace Game_World_13.Players
             if (c.CurrentLocation.FindZone(c.CurrentZoneId) == null)
                 c.CurrentZoneId = c.CurrentLocation.Zones[0].Id;
 
-            // Восстанавливаем то, что осталось лежать в зонах
+            // То, что лежит в зонах — вместе с содержимым брошенных сумок и одежды
             foreach (var saved in data.Zones)
             {
                 var zone = c.CurrentLocation.FindZone(saved.Id);
@@ -174,11 +193,39 @@ namespace Game_World_13.Players
 
                 zone.Contents.Clear();
                 foreach (var item in saved.Items)
-                    if (item.Quantity > 0 && ItemDatabase.Has(item.Id))
-                        zone.Contents.Add(ItemDatabase.Create(item.Id, item.Quantity));
+                {
+                    var restored = FromSave(item);
+                    if (restored != null) zone.Contents.Add(restored);
+                }
             }
 
             return c;
+        }
+
+        // Предмет → снимок, вместе со всем содержимым.
+        private static ItemSave ToSave(ItemData item) => new ItemSave
+        {
+            Id = item.Id,
+            Quantity = item.Quantity,
+            Durability = item.Durability,
+            Contents = item.Contents.Select(ToSave).ToList()
+        };
+
+        // Снимок → предмет, вместе со всем содержимым.
+        private static ItemData? FromSave(ItemSave saved)
+        {
+            if (saved.Quantity <= 0 || !ItemDatabase.Has(saved.Id)) return null;
+
+            var item = ItemDatabase.Create(saved.Id, saved.Quantity);
+            item.Durability = Math.Clamp(saved.Durability, 0, item.MaxDurability);
+
+            foreach (var inner in saved.Contents)
+            {
+                var content = FromSave(inner);
+                if (content != null) item.Contents.Add(content);
+            }
+
+            return item;
         }
 
         private static SaveData? TryRead(string path)

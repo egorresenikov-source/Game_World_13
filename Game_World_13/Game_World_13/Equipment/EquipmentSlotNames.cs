@@ -10,6 +10,8 @@
             EquipmentSlot.Feet => "Ступни",
             EquipmentSlot.Socks => "Носки",
             EquipmentSlot.MainHand => "Основная рука",
+            EquipmentSlot.OffHand => "Вторая рука",
+            EquipmentSlot.Back => "Спина",
             _ => slot.ToString()
         };
     }

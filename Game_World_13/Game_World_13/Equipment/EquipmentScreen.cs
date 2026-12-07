@@ -25,7 +25,9 @@ namespace Game_World_13.Mechanics.Equipment
                     EquipmentSlot.Legs,
                     EquipmentSlot.Feet,
                     EquipmentSlot.Socks,
-                    EquipmentSlot.MainHand
+                    EquipmentSlot.MainHand,
+                    EquipmentSlot.OffHand,
+                    EquipmentSlot.Back
                 };
 
                 var items = new List<(EquipmentSlot Slot, ItemData? Item)>();

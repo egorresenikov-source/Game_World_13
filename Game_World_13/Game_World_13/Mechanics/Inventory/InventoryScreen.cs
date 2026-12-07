@@ -2,9 +2,10 @@
 using System.Collections.Generic;
 using System.Linq;
 using Game_World_13.Core;
+using Game_World_13.Mechanics.Craft;
+using Game_World_13.Mechanics.Equipment;
 using Game_World_13.Mechanics.Item;
 using Game_World_13.Mechanics.Level_Player.Character;
-using Game_World_13.Mechanics.Craft;
 
 namespace Game_World_13.Mechanics.Inventory
 {
@@ -25,41 +26,81 @@ namespace Game_World_13.Mechanics.Inventory
                     ConsoleUI.WriteLineColored("  ПЕРЕГРУЗ", ConsoleColor.Red);
                 Console.WriteLine();
 
-                if (c.Inventory.Items.Count == 0)
-                {
-                    ConsoleUI.WriteLineColored("  Пусто.", ConsoleColor.DarkGray);
-                    ConsoleUI.Pause();
-                    return;
-                }
+                var slotOf = new Dictionary<ItemData, EquipmentSlot>();
+                foreach (var (slot, item) in c.Equipment.GetAll())
+                    slotOf[item] = slot;
 
                 var flat = new List<ItemData>();
-                var groups = c.Inventory.Items.GroupBy(i => i.Category).OrderBy(g => g.Key);
 
-                foreach (var g in groups)
+                void PrintDeep(List<ItemData> items, int indent)
                 {
-                    ConsoleUI.WriteLineColored($"  [{ItemCategoryNames.GetName(g.Key)}]", ConsoleColor.Cyan);
-                    foreach (var item in g)
+                    foreach (var item in items)
                     {
                         flat.Add(item);
-                        string qty = item.Quantity > 1 ? $" x{item.Quantity}" : "";
+                        PrintItem(flat.Count, item, indent);
 
-                        // Состояние прочности
-                        string state = "";
-                        if (item.IsBroken)
-                            state = " [СЛОМАНО]";
-                        else if (item.HasDurability && item.Durability < item.MaxDurability)
-                            state = $" [{item.Durability}/{item.MaxDurability}]";
-
-                        Console.WriteLine($"    {flat.Count}. {item.Name}{qty} — {item.TotalWeight:0.##} кг{state}");
+                        if (item.Contents.Count > 0)
+                        {
+                            ConsoleUI.WriteLineColored(
+                                new string(' ', indent + 6) + $"внутри «{item.Name}»:",
+                                ConsoleColor.DarkGray);
+                            PrintDeep(item.Contents, indent + 2);
+                        }
                     }
+                }
+
+                foreach (var container in c.Inventory.Containers)
+                {
+                    string where = slotOf.TryGetValue(container, out var s)
+                        ? EquipmentSlotNames.GetName(s)
+                        : "Надето";
+
+                    string filter = container.AllowedCategories.Count > 0
+                        ? "  [только: " + string.Join(", ", container.AllowedCategories.Select(ItemCategoryNames.GetName)) + "]"
+                        : "";
+
+                    ConsoleUI.WriteLineColored(
+                        $"  {where}: {container.Name} — {container.ContentsWeight:0.##}/{container.PocketCapacity:0.##} кг{filter}",
+                        ConsoleColor.Cyan);
+                    ConsoleUI.WriteLineColored(
+                        $"    вмещает до: {ItemSizeNames.GetName(container.MaxItemSize)}",
+                        ConsoleColor.DarkGray);
+
+                    if (container.Contents.Count == 0)
+                        ConsoleUI.WriteLineColored("    (пусто)", ConsoleColor.DarkGray);
+
+                    PrintDeep(container.Contents, 0);
                     Console.WriteLine();
                 }
+
+                ConsoleUI.WriteLineColored("  В руках (2 слота)", ConsoleColor.Cyan);
+                var hands = c.Inventory.InHands;
+                if (hands.Count == 0)
+                    ConsoleUI.WriteLineColored("    (свободны)", ConsoleColor.DarkGray);
+                PrintDeep(hands, 0);
+                Console.WriteLine();
+
+                if (flat.Count == 0)
+                    ConsoleUI.WriteLineColored("  Нечего нести.", ConsoleColor.DarkGray);
 
                 int pick = ConsoleUI.ReadInt("Предмет (0 — назад)", 0, flat.Count);
                 if (pick == 0) return;
 
                 ItemAction(c, flat[pick - 1]);
             }
+        }
+
+        private static void PrintItem(int index, ItemData item, int indent)
+        {
+            string pad = new string(' ', indent);
+            string qty = item.Quantity > 1 ? $" x{item.Quantity}" : "";
+
+            string state = "";
+            if (item.IsBroken) state = " [СЛОМАНО]";
+            else if (item.HasDurability && item.Durability < item.MaxDurability)
+                state = $" [{item.Durability}/{item.MaxDurability}]";
+
+            Console.WriteLine($"    {pad}{index}. {item.Name}{qty} — {item.TotalWeight:0.##} кг{state}");
         }
 
         private static void ItemAction(PlayerCharacter c, ItemData item)
@@ -80,7 +121,9 @@ namespace Game_World_13.Mechanics.Inventory
 
             var options = new List<string>();
             if (ItemUse.IsUsable(item.Id)) options.Add("Использовать");
+            if (item.CanEquip) options.Add("Надеть");
             if (RepairSystem.CanRepair(c, item)) options.Add("Починить");
+            if (c.Inventory.Containers.Count > 0) options.Add("Переложить");
             options.Add("Выбросить");
             options.Add("Назад");
 
@@ -105,18 +148,75 @@ namespace Game_World_13.Mechanics.Inventory
                 return;
             }
 
-            if (action == "Починить")
+            if (action == "Надеть")
             {
-                RepairMenu(c, item);
+                bool ok = c.TryEquip(item);
+                ConsoleUI.WriteLineColored(ok ? $"  Надето: {item.Name}" : "  Не удалось надеть.",
+                    ok ? ConsoleColor.Green : ConsoleColor.Red);
+                ConsoleUI.Pause();
                 return;
             }
 
-            // Выбросить
+            if (action == "Починить") { RepairMenu(c, item); return; }
+            if (action == "Переложить") { MoveMenu(c, item); return; }
+
+            // Выбросить — падает в текущую зону
             int count = ConsoleUI.ReadInt("Сколько выбросить (0 — отмена)", 0, item.Quantity);
             if (count == 0) return;
 
-            int removed = c.Inventory.Remove(item.Id, count);
-            ConsoleUI.WriteLineColored($"  Выброшено: {item.Name} x{removed}", ConsoleColor.DarkYellow);
+            var dropped = c.Inventory.Extract(item.Id, count);
+            var zone = c.CurrentZone;
+
+            int total = 0;
+            foreach (var d in dropped)
+            {
+                total += d.Quantity;
+                if (zone == null) continue;
+
+                var existing = d.Stackable
+                    ? zone.Contents.FirstOrDefault(z => z.Id == d.Id && z.Durability == d.Durability)
+                    : null;
+
+                if (existing != null) existing.Quantity += d.Quantity;
+                else zone.Contents.Add(d);
+            }
+
+            if (zone == null)
+                ConsoleUI.WriteLineColored("  Негде оставить — предмет потерян.", ConsoleColor.Red);
+            else
+                ConsoleUI.WriteLineColored($"  Выброшено: {item.Name} x{total}", ConsoleColor.DarkYellow);
+
+            ConsoleUI.Pause();
+        }
+
+        private static void MoveMenu(PlayerCharacter c, ItemData item)
+        {
+            Console.Clear();
+            ConsoleUI.WriteHeader($"Переложить: {item.Name}");
+
+            var targets = c.Inventory.Containers
+                .Where(x => x.Accepts(item))
+                .ToList();
+
+            if (targets.Count == 0)
+            {
+                ConsoleUI.WriteLineColored("  Нет карманов, которые примут этот предмет.", ConsoleColor.DarkYellow);
+                ConsoleUI.Pause();
+                return;
+            }
+
+            string[] options = targets
+                .Select(x => $"{x.Name} — свободно {x.FreeSpace:0.##} кг")
+                .Concat(new[] { "Отмена" })
+                .ToArray();
+
+            int choice = ConsoleUI.ShowMenu("Куда", options);
+            if (choice == targets.Count) return;
+
+            bool ok = c.Inventory.AddToContainer(item, targets[choice]);
+            ConsoleUI.WriteLineColored(
+                ok ? $"  Переложено в: {targets[choice].Name}" : "  Я не могу положить сюда.",
+                ok ? ConsoleColor.Green : ConsoleColor.Red);
             ConsoleUI.Pause();
         }
 
