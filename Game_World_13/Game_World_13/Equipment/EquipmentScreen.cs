@@ -21,13 +21,17 @@ namespace Game_World_13.Mechanics.Equipment
 
                 var slots = new List<EquipmentSlot>
                 {
-                    EquipmentSlot.Torso,
+                    EquipmentSlot.Head,
+                    EquipmentSlot.Mask,
+                    EquipmentSlot.InnerTorso,
+                    EquipmentSlot.OuterTorso,
+                    EquipmentSlot.ArmorTorso,
                     EquipmentSlot.Legs,
-                    EquipmentSlot.Feet,
                     EquipmentSlot.Socks,
+                    EquipmentSlot.Feet,
+                    EquipmentSlot.Back,
                     EquipmentSlot.MainHand,
-                    EquipmentSlot.OffHand,
-                    EquipmentSlot.Back
+                    EquipmentSlot.OffHand
                 };
 
                 var items = new List<(EquipmentSlot Slot, ItemData? Item)>();

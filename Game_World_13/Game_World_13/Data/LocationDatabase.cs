@@ -25,7 +25,8 @@ namespace Game_World_13.Data
                         "Койки заправлены. В шкафчике висит одежда. Очаг холодный, но чистый.",
                         safe: true, items: new[]
                         {
-                            ("cotton_jacket", 1), ("cotton_trousers", 1), ("sneakers", 1), ("socks", 1),
+                            ("cotton_tshirt", 1), ("cotton_jacket", 1), ("cotton_trousers", 1),
+                            ("sneakers", 1), ("socks", 1), ("wool_hat", 1), ("cloth_mask", 1),
                             ("bandage", 2), ("water", 2)
                         }),
 
@@ -54,7 +55,8 @@ namespace Game_World_13.Data
                         "Койки перевёрнуты. Шкафчик вскрыт. В очаге спекшийся мусор.",
                         safe: true, items: new[]
                         {
-                            ("cotton_jacket", 1), ("cotton_trousers", 1), ("sneakers", 1), ("socks", 1),
+                            ("cotton_tshirt", 1), ("cotton_jacket", 1), ("cotton_trousers", 1),
+                            ("sneakers", 1), ("socks", 1), ("wool_hat", 1),
                             ("bandage", 1), ("water", 1)
                         }),
 
