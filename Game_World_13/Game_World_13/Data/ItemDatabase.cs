@@ -313,6 +313,52 @@ namespace Game_World_13.Data
               MaxItemSize = ItemSize.Huge, 
               Description = "Вмещает 20 кг, вплоть до громоздкого." 
             },
+
+            // Хранилища. Поднять нельзя, только открыть.
+            ["crate_wood"] = new ItemData
+            {
+                Id = "crate_wood",
+                Name = "Деревянный ящик",
+                Category = ItemCategory.Furniture,
+                Size = ItemSize.Huge,
+                Weight = 8.0,
+                Stackable = false,
+                IsFixed = true,
+                MaxDurability = 30,
+                PocketCapacity = 30.0,
+                MaxItemSize = ItemSize.Large,
+                Description = "Доски скрипят, крышка откинута. Вмещает 30 кг."
+            },
+
+            ["crate_metal"] = new ItemData
+            {
+                Id = "crate_metal",
+                Name = "Металлический ящик",
+                Category = ItemCategory.Furniture,
+                Size = ItemSize.Huge,
+                Weight = 15.0,
+                Stackable = false,
+                IsFixed = true,
+                MaxDurability = 80,
+                PocketCapacity = 50.0,
+                MaxItemSize = ItemSize.Large,
+                Description = "Сварной, с проушинами под замок. Вмещает 50 кг."
+            },
+
+            ["shelf_metal"] = new ItemData
+            {
+                Id = "shelf_metal",
+                Name = "Металлический стеллаж",
+                Category = ItemCategory.Furniture,
+                Size = ItemSize.Huge,
+                Weight = 25.0,
+                Stackable = false,
+                IsFixed = true,
+                MaxDurability = 100,
+                PocketCapacity = 60.0,
+                MaxItemSize = ItemSize.Huge,
+                Description = "Четыре полки, приварен к полу. Вмещает 60 кг."
+            },
         };
 
         // Есть ли предмет с таким Id.
@@ -340,6 +386,7 @@ namespace Game_World_13.Data
                 Durability = p.MaxDurability,
                 Stackable = p.Stackable && p.Slot == EquipmentSlot.None,
                 Size = p.Size,
+                IsFixed = p.IsFixed,
                 MaxItemSize = p.MaxItemSize
             };
         }

@@ -127,6 +127,8 @@ namespace Game_World_13.Mechanics.Inventory
             if (_equipment.Get(EquipmentSlot.OffHand) == null)
             { _equipment.Equip(EquipmentSlot.OffHand, item); return true; }
 
+            if (item.Quantity <= 0 || item.IsFixed || _equipment == null) return false;
+
             return false;
         }
 

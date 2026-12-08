@@ -10,7 +10,7 @@ namespace Game_World_13.Data
         // Собирает локацию заново — содержимое всегда свежее... Свежее чем сегодняшний хлеб... Не надо залазить в базу данных локаций... Как и в принципе в любую базу данных... Любители сырого кода... Секреты вынюхиваете?
         public static Location Create(string id) => id switch
         {
-            // РАБОЧИЙ 
+            // РАБОЧИЙ
             "delta_working" => new Location
             {
                 Id = "delta_working",
@@ -32,7 +32,12 @@ namespace Game_World_13.Data
 
                     Z("storage", "Склад",
                         "Стеллажи стоят ровно. Ящики подписаны и закрыты.",
-                        items: new[] { ("food", 5), ("water", 3), ("metal", 5), ("rags", 1) }),
+                        fixtures: new[]
+                        {
+                            Box("crate_wood", new[] { ("food", 3), ("water", 2) }),
+                            Box("crate_metal", new[] { ("metal", 5), ("rags", 1) }),
+                            Box("shelf_metal", new[] { ("food", 2), ("water", 1) })
+                        }),
 
                     Z("tech", "Техотсек",
                         "Генератор в режиме ожидания, лампочка тлеет. Шкаф заперт, замок целый.",
@@ -62,7 +67,13 @@ namespace Game_World_13.Data
 
                     Z("storage", "Склад",
                         "Стеллажи покосились. Часть ящиков разбита. Плита обрушилась на дальний ряд.",
-                        items: new[] { ("food", 3), ("water", 2), ("metal", 2) }),
+                        items: new[] { ("water", 1) },
+                        fixtures: new[]
+                        {
+                            Box("crate_wood", new[] { ("food", 2) }),
+                            Box("crate_metal", new[] { ("metal", 2) }),
+                            Box("shelf_metal", new (string, int)[0])
+                        }),
 
                     Z("tech", "Техотсек",
                         "Генератор молчит, корпус в подтёках. Шкаф надломлен ломом, но не открыт до конца.",
@@ -79,7 +90,7 @@ namespace Game_World_13.Data
                 Zones = new List<Zone>
                 {
                     Z("gate", "Входной шлюз",
-                        "Гермодверь сорвана и лежит на полу. От таблички «Д-13» остался только след."),
+                        "Гермодверь сорвана и лежит на полу. От таблички, которая когда-то была, остался только след."),
 
                     Z("living", "Жилая секция",
                         "Койки ободраны до каркаса. Дверца шкафчика вырвана. Очаг залит водой.",
@@ -87,7 +98,12 @@ namespace Game_World_13.Data
 
                     Z("storage", "Склад",
                         "Стеллажи повалены. Ящики вскрыты все, до последнего. Плита перекрыла проход.",
-                        items: new[] { ("food", 1), ("water", 1) }),
+                        items: new[] { ("food", 1), ("water", 1) },
+                        fixtures: new[]
+                        {
+                            Box("crate_wood", new (string, int)[0]),
+                            Box("shelf_metal", new (string, int)[0])
+                        }),
 
                     Z("tech", "Техотсек",
                         "Генератор разобран на детали. Шкаф пуст, дверца висит на одной петле.",
@@ -95,7 +111,7 @@ namespace Game_World_13.Data
                 }
             },
 
-            // СЕКРЕТНАЯ 
+            // СЕКРЕТНАЯ
             "gamehub" => new Location
             {
                 Id = "gamehub",
@@ -114,9 +130,9 @@ namespace Game_World_13.Data
 
         // Короткий конструктор зоны.
         private static Zone Z(string id, string name, string description,
-            bool safe = false, (string Id, int Count)[]? items = null)
+            bool safe = false, (string Id, int Count)[]? items = null, ItemData[]? fixtures = null)
         {
-            return new Zone
+            var zone = new Zone
             {
                 Id = id,
                 Name = name,
@@ -126,6 +142,18 @@ namespace Game_World_13.Data
                     ? new List<ItemData>()
                     : items.Select(x => ItemDatabase.Create(x.Id, x.Count)).ToList()
             };
+
+            if (fixtures != null) zone.Contents.AddRange(fixtures);
+            return zone;
+        }
+
+        // Хранилище с содержимым.
+        private static ItemData Box(string id, (string Id, int Count)[] items)
+        {
+            var box = ItemDatabase.Create(id, 1);
+            foreach (var (itemId, count) in items)
+                box.Contents.Add(ItemDatabase.Create(itemId, count));
+            return box;
         }
     }
 }

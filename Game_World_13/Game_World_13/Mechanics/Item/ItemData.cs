@@ -29,6 +29,9 @@ namespace Game_World_13.Mechanics.Item
         public double TotalWeight => Weight * Quantity + ContentsWeight;
         public double FreeSpace => Math.Max(0, PocketCapacity - ContentsWeight);
 
+        // Мебель: нельзя поднять, только открыть.
+        public bool IsFixed { get; set; }
+
         // Примет ли контейнер предмет (без учёта места).
         public bool Accepts(ItemData item)
         {
@@ -79,6 +82,7 @@ namespace Game_World_13.Mechanics.Item
                 MaxItemSize = MaxItemSize,
                 AllowedCategories = new List<ItemCategory>(AllowedCategories),
                 Quantity = quantity,
+                IsFixed = IsFixed,
                 Contents = Contents.Select(c => c.Clone(c.Quantity)).ToList()
             };
         }

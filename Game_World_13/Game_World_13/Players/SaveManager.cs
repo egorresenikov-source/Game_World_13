@@ -87,6 +87,7 @@ namespace Game_World_13.Players
                     {
                         Slot = e.Slot,
                         Id = e.Item.Id,
+                        Quantity = e.Item.Quantity,
                         Durability = e.Item.Durability,
                         Contents = e.Item.Contents.Select(ToSave).ToList()
                     }).ToList()
@@ -157,12 +158,12 @@ namespace Game_World_13.Players
             c.HoursWithoutFood = data.HoursWithoutFood;
             c.HoursWithoutWater = data.HoursWithoutWater;
 
-            // Надетое вместе с содержимым карманов и рук
+            // Надетое и то, что в руках — вместе с количеством и содержимым
             foreach (var saved in data.Equipment)
             {
                 if (!ItemDatabase.Has(saved.Id)) continue;
 
-                var item = ItemDatabase.Create(saved.Id, 1);
+                var item = ItemDatabase.Create(saved.Id, Math.Max(1, saved.Quantity));
                 item.Durability = Math.Clamp(saved.Durability, 0, item.MaxDurability);
 
                 foreach (var inner in saved.Contents)

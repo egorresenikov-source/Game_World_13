@@ -57,6 +57,7 @@ namespace Game_World_13.Players
     {
         public EquipmentSlot Slot { get; set; }
         public string Id { get; set; } = string.Empty;
+        public int Quantity { get; set; } = 1;
         public int Durability { get; set; }
         public List<ItemSave> Contents { get; set; } = new();
     }

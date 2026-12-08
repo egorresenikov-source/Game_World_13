@@ -15,6 +15,7 @@
             ItemCategory.Artifact => "Артефакты",
             ItemCategory.Resource => "Материалы",
             ItemCategory.Tool => "Инструменты",
+            ItemCategory.Furniture => "Мебель",
             _ => category.ToString()
         };
     }

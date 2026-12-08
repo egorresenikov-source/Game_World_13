@@ -56,7 +56,7 @@ namespace Game_World_13.World.Locations
 
                 switch (choice)
                 {
-                    case 0: Search(c, zone); break;
+                    case 0: StorageScreen.Show(c, zone); break;
                     case 1: Move(c, location); break;
                     case 2: InventoryScreen.Show(c); break;
                     case 3: EquipmentScreen.Show(c); break;
