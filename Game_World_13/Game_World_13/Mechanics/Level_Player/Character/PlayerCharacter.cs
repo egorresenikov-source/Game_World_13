@@ -107,19 +107,26 @@ namespace Game_World_13.Mechanics.Level_Player.Character
 
         public bool IsOverloaded() => CurrentWeight > GetMaxCarryWeight();
 
-        // Подобрать с проверкой веса и места.
-        public bool TryPickUpInstance(ItemData item)
+        // Подобрать с проверкой веса и места. Возвращает, сколько удалось взять.
+        public int PickUp(ItemData item)
         {
-            if (item.TotalWeight > FreeWeight) return false;
-            return Inventory.Add(item);
+            if (item.IsFixed || item.Quantity <= 0) return 0;
+
+            double unit = item.TotalWeight / item.Quantity;
+            int byWeight = unit > 0
+                ? (int)Math.Floor((FreeWeight + 0.0001) / unit)
+                : item.Quantity;
+
+            int allowed = Math.Min(item.Quantity, Math.Max(0, byWeight));
+            if (allowed <= 0) return 0;
+
+            return Inventory.Add(item.Clone(allowed));
         }
 
-        public bool TryPickUp(string id, int quantity = 1)
-            => TryPickUpInstance(ItemDatabase.Create(id, quantity));
+        public int PickUp(string id, int quantity = 1) => PickUp(ItemDatabase.Create(id, quantity));
 
         // Выдать предмет (сюжет, лут). Место нужно, вес — нет.
-        public bool Give(string id, int quantity = 1)
-            => Inventory.Add(ItemDatabase.Create(id, quantity));
+        public int Give(string id, int quantity = 1) => Inventory.Add(ItemDatabase.Create(id, quantity));
 
         // Надеть конкретный экземпляр из кармана или руки.
         public bool TryEquip(ItemData item)
@@ -131,7 +138,7 @@ namespace Game_World_13.Mechanics.Level_Player.Character
             if (previous != null)
             {
                 Equipment.Unequip(item.Slot);
-                if (!Inventory.Add(previous))
+                if (Inventory.Add(previous) == 0)
                 {
                     Equipment.Equip(item.Slot, previous);   // откат
                     Inventory.Add(item);
@@ -150,7 +157,7 @@ namespace Game_World_13.Mechanics.Level_Player.Character
             if (item == null) return false;
 
             Equipment.Unequip(slot);
-            if (!Inventory.Add(item))
+            if (Inventory.Add(item) == 0)
             {
                 Equipment.Equip(slot, item);   // откат
                 return false;

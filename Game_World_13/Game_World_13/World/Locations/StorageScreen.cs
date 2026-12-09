@@ -7,7 +7,7 @@ using Game_World_13.Mechanics.Level_Player.Character;
 
 namespace Game_World_13.World.Locations
 {
-    // Обыск зоны: хранилища и то, что лежит открыто.
+    //       Обыск зоны: хранилища и то, что лежит открыто.
     public static class StorageScreen
     {
         public static void Show(PlayerCharacter c, Zone zone)
@@ -119,40 +119,26 @@ namespace Game_World_13.World.Locations
         // Забрать из зоны или ящика к себе.
         private static void TakeFrom(PlayerCharacter c, List<ItemData> source, ItemData item)
         {
-            int maxByWeight = item.Weight > 0
-                ? (int)Math.Floor(c.FreeWeight / item.Weight)
-                : item.Quantity;
-
-            int max = Math.Min(item.Quantity, Math.Max(0, maxByWeight));
-
-            if (!c.Inventory.HandsFree && item.Weight > 0)
-            {
-                int maxBySpace = (int)Math.Floor(c.Inventory.FreeSpaceFor(item) / item.Weight);
-                max = Math.Min(max, Math.Max(0, maxBySpace));
-            }
-
-            if (max == 0)
-            {
-                ConsoleUI.WriteLineColored("  Я не могу положить сюда.", ConsoleColor.Red);
-                ConsoleUI.Pause();
-                return;
-            }
-
-            int count = ConsoleUI.ReadInt("Сколько взять (0 — отмена)", 0, max);
+            int count = ConsoleUI.ReadInt($"Сколько взять (0 — отмена, доступно {item.Quantity})", 0, item.Quantity);
             if (count == 0) return;
 
-            var taken = item.Clone(count);
-            if (!c.TryPickUpInstance(taken))
+            int placed = c.PickUp(item.Clone(count));
+
+            if (placed == 0)
             {
                 ConsoleUI.WriteLineColored("  Я не могу положить сюда.", ConsoleColor.Red);
                 ConsoleUI.Pause();
                 return;
             }
 
-            item.Quantity -= count;
+            item.Quantity -= placed;
             if (item.Quantity <= 0) source.Remove(item);
 
-            ConsoleUI.WriteLineColored($"  Взято: {item.Name} x{count}", ConsoleColor.Green);
+            if (placed < count)
+                ConsoleUI.WriteLineColored($"  Взято только {placed} из {count} — больше некуда.", ConsoleColor.DarkYellow);
+            else
+                ConsoleUI.WriteLineColored($"  Взято: {item.Name} x{placed}", ConsoleColor.Green);
+
             ConsoleUI.Pause();
         }
 

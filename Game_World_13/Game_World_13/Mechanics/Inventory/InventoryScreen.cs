@@ -6,6 +6,7 @@ using Game_World_13.Mechanics.Craft;
 using Game_World_13.Mechanics.Equipment;
 using Game_World_13.Mechanics.Item;
 using Game_World_13.Mechanics.Level_Player.Character;
+using Game_World_13.Mechanics.Weapon;
 
 namespace Game_World_13.Mechanics.Inventory
 {
@@ -100,7 +101,9 @@ namespace Game_World_13.Mechanics.Inventory
             else if (item.HasDurability && item.Durability < item.MaxDurability)
                 state = $" [{item.Durability}/{item.MaxDurability}]";
 
-            Console.WriteLine($"    {pad}{index}. {item.Name}{qty} — {item.TotalWeight:0.##} кг{state}");
+            string ammo = WeaponSystem.Status(item);
+
+            Console.WriteLine($"    {pad}{index}. {item.Name}{qty}{ammo} — {item.TotalWeight:0.##} кг{state}");
         }
 
         private static void ItemAction(PlayerCharacter c, ItemData item)
@@ -115,6 +118,17 @@ namespace Game_World_13.Mechanics.Inventory
             if (item.HasDurability)
                 Console.WriteLine($"  Прочность:  {item.Durability}/{item.MaxDurability}");
 
+            if (WeaponSystem.IsMagazine(item))
+                Console.WriteLine($"  Патронов:   {WeaponSystem.RoundsIn(item)}/{WeaponSystem.MagazineCapacity(item)}");
+
+            if (WeaponSystem.IsFirearm(item))
+            {
+                var mag = item.Contents.FirstOrDefault();
+                Console.WriteLine(mag == null
+                    ? "  Обойма:     нет"
+                    : $"  Обойма:     {mag.Name}, {WeaponSystem.RoundsIn(mag)} патр.");
+            }
+
             Console.WriteLine();
             Console.WriteLine($"  {item.Description}");
             Console.WriteLine();
@@ -122,6 +136,10 @@ namespace Game_World_13.Mechanics.Inventory
             var options = new List<string>();
             if (ItemUse.IsUsable(item.Id)) options.Add("Использовать");
             if (item.CanEquip) options.Add("Надеть");
+            if (WeaponSystem.IsMagazine(item)) options.Add("Зарядить обойму");
+            if (WeaponSystem.IsMagazine(item)) options.Add("Разрядить обойму");
+            if (WeaponSystem.IsFirearm(item)) options.Add("Вставить обойму");
+            if (WeaponSystem.IsFirearm(item)) options.Add("Извлечь обойму");
             if (RepairSystem.CanRepair(c, item)) options.Add("Починить");
             if (c.Inventory.Containers.Count > 0) options.Add("Переложить");
             options.Add("Выбросить");
@@ -157,6 +175,30 @@ namespace Game_World_13.Mechanics.Inventory
                 return;
             }
 
+            if (action == "Зарядить обойму")
+            {
+                Report(WeaponSystem.LoadMagazine(c, item));
+                return;
+            }
+
+            if (action == "Разрядить обойму")
+            {
+                Report(WeaponSystem.UnloadMagazine(c, item));
+                return;
+            }
+
+            if (action == "Извлечь обойму")
+            {
+                Report(WeaponSystem.EjectMagazine(c, item));
+                return;
+            }
+
+            if (action == "Вставить обойму")
+            {
+                InsertMagMenu(c, item);
+                return;
+            }
+
             if (action == "Починить") { RepairMenu(c, item); return; }
             if (action == "Переложить") { MoveMenu(c, item); return; }
 
@@ -187,6 +229,50 @@ namespace Game_World_13.Mechanics.Inventory
                 ConsoleUI.WriteLineColored($"  Выброшено: {item.Name} x{total}", ConsoleColor.DarkYellow);
 
             ConsoleUI.Pause();
+        }
+
+        private static void Report(string message)
+        {
+            bool good = message.StartsWith("Заряжено")
+                     || message.StartsWith("Высыпано")
+                     || message.StartsWith("Обойма");
+
+            ConsoleUI.WriteLineColored($"  {message}", good ? ConsoleColor.Green : ConsoleColor.DarkYellow);
+            ConsoleUI.Pause();
+        }
+
+        private static void InsertMagMenu(PlayerCharacter c, ItemData gun)
+        {
+            Console.Clear();
+            ConsoleUI.WriteHeader($"Вставить обойму: {gun.Name}");
+
+            if (gun.Contents.Count > 0)
+            {
+                ConsoleUI.WriteLineColored("  Сначала извлеки текущую обойму.", ConsoleColor.DarkYellow);
+                ConsoleUI.Pause();
+                return;
+            }
+
+            var mags = c.Inventory.Items
+                .Where(i => WeaponSystem.IsMagazine(i) && gun.Accepts(i))
+                .ToList();
+
+            if (mags.Count == 0)
+            {
+                ConsoleUI.WriteLineColored("  Подходящих обойм нет.", ConsoleColor.DarkGray);
+                ConsoleUI.Pause();
+                return;
+            }
+
+            string[] options = mags
+                .Select(m => $"{m.Name} — {WeaponSystem.RoundsIn(m)}/{WeaponSystem.MagazineCapacity(m)} патр.")
+                .Concat(new[] { "Отмена" })
+                .ToArray();
+
+            int choice = ConsoleUI.ShowMenu("Какую", options);
+            if (choice == mags.Count) return;
+
+            Report(WeaponSystem.InsertMagazine(c, gun, mags[choice]));
         }
 
         private static void MoveMenu(PlayerCharacter c, ItemData item)

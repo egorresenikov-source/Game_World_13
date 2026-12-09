@@ -16,6 +16,7 @@
             ItemCategory.Resource => "Материалы",
             ItemCategory.Tool => "Инструменты",
             ItemCategory.Furniture => "Мебель",
+            ItemCategory.Magazine => "Обоймы",
             _ => category.ToString()
         };
     }

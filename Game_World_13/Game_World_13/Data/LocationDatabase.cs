@@ -39,9 +39,13 @@ namespace Game_World_13.Data
                             Box("shelf_metal", new[] { ("food", 2), ("water", 1) })
                         }),
 
-                    Z("tech", "Техотсек",
+                     Z("tech", "Техотсек",
                         "Генератор в режиме ожидания, лампочка тлеет. Шкаф заперт, замок целый.",
-                        items: new[] { ("vest", 1), ("pistol", 1), ("ammo", 20), ("medkit", 2), ("metal", 3) })
+                        items: new[] 
+                        { 
+                            ("vest", 1), ("pistol", 1), ("mag_9mm", 2), 
+                            ("ammo_9mm", 12), ("medkit", 2), ("metal", 3) 
+                        })
                 }
             },
 
@@ -59,11 +63,7 @@ namespace Game_World_13.Data
                     Z("living", "Жилая секция",
                         "Койки перевёрнуты. Шкафчик вскрыт. В очаге спекшийся мусор.",
                         safe: true, items: new[]
-                        {
-                            ("cotton_tshirt", 1), ("cotton_jacket", 1), ("cotton_trousers", 1),
-                            ("sneakers", 1), ("socks", 1), ("wool_hat", 1),
-                            ("bandage", 1), ("water", 1)
-                        }),
+                        { ("cotton_tshirt", 1), ("cotton_jacket", 1), ("cotton_trousers", 1), ("sneakers", 1), ("socks", 1), ("wool_hat", 1), ("bandage", 1), ("water", 1) }),
 
                     Z("storage", "Склад",
                         "Стеллажи покосились. Часть ящиков разбита. Плита обрушилась на дальний ряд.",
@@ -77,7 +77,8 @@ namespace Game_World_13.Data
 
                     Z("tech", "Техотсек",
                         "Генератор молчит, корпус в подтёках. Шкаф надломлен ломом, но не открыт до конца.",
-                        items: new[] { ("knife", 1), ("pistol", 1), ("ammo", 10), ("medkit", 1) })
+                        items: new[] 
+                        { ("knife", 1), ("pistol", 1), ("mag_9mm", 1), ("ammo_9mm", 6), ("medkit", 1) })
                 }
             },
 

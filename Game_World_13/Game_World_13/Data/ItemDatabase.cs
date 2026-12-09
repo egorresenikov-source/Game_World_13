@@ -55,17 +55,20 @@ namespace Game_World_13.Data
             },
 
             // Оружие. Дальний бой.
-            ["pistol"] = new ItemData 
-            { 
-              Id = "pistol", 
-              Name = "Пистолет", 
-              Category = ItemCategory.Weapon, 
-              Slot = EquipmentSlot.MainHand, 
-              Size = ItemSize.Small, 
-              Weight = 1.0, 
-              Stackable = false, 
-              MaxDurability = 50, 
-              Description = "Требует патроны." 
+            ["pistol"] = new ItemData
+            {
+                Id = "pistol",
+                Name = "Пистолет",
+                Category = ItemCategory.Weapon,
+                Slot = EquipmentSlot.MainHand,
+                Size = ItemSize.Small,
+                Weight = 1.0,
+                Stackable = false,
+                MaxDurability = 50,
+                PocketCapacity = 0.2,
+                MaxItemSize = ItemSize.Small,
+                AllowedCategories = new List<ItemCategory> { ItemCategory.Magazine },
+                Description = "Требует обойму 9×19. Без неё — просто кусок металла."
             },
 
             // Оружие. Ближний бой.
@@ -95,17 +98,33 @@ namespace Game_World_13.Data
             },
 
             // Боеприпасы (без прочности).
-            ["ammo"] = new ItemData 
-            { 
-              Id = "ammo", 
-              Name = "Патрон", 
-              Category = ItemCategory.Ammunition, 
-              Size = ItemSize.Tiny, 
-              Weight = 0.02, 
-              Description = "Штучный учёт.", 
-              MaxDurability = 0 
+            ["ammo_9mm"] = new ItemData
+            {
+                Id = "ammo_9mm",
+                Name = "Патрон 9×19",
+                Category = ItemCategory.Ammunition,
+                Size = ItemSize.Tiny,
+                Weight = 0.012,
+                MaxDurability = 0,
+                Description = "Один патрон. В руку взять можно, толку мало."
             },
 
+            ["mag_9mm"] = new ItemData
+            {
+                Id = "mag_9mm",
+                Name = "Обойма 9×19",
+                Category = ItemCategory.Magazine,
+                Size = ItemSize.Small,
+                Weight = 0.05,
+                Stackable = false,
+                MaxDurability = 30,
+                PocketCapacity = 0.108,
+                MaxItemSize = ItemSize.Tiny,
+                AllowedCategories = new List<ItemCategory> { ItemCategory.Ammunition },
+                Description = "Пустая — 0.05 кг. Вмещает 9 патронов."
+            },
+
+            // Броня.
             ["vest"] = new ItemData
             {
                 Id = "vest",
@@ -118,8 +137,8 @@ namespace Game_World_13.Data
                 MaxDurability = 60,
                 PocketCapacity = 5.0,
                 MaxItemSize = ItemSize.Small,
-                AllowedCategories = new List<ItemCategory> { ItemCategory.Ammunition },
-                Description = "Защита корпуса. Разгрузка на 5 кг — только патроны."
+                AllowedCategories = new List<ItemCategory> { ItemCategory.Ammunition, ItemCategory.Magazine },
+                Description = "Защита корпуса. Разгрузка на 5 кг — патроны и обоймы."
             },
 
             // Элементы простой одежды.
@@ -361,16 +380,19 @@ namespace Game_World_13.Data
             },
         };
 
+        // Старые сейвы знали патрон как "ammo".
+        private static string Alias(string id) => id == "ammo" ? "ammo_9mm" : id;
+
         // Есть ли предмет с таким Id.
-        public static bool Has(string id) => _items.ContainsKey(id);
+        public static bool Has(string id) => _items.ContainsKey(Alias(id));
 
         // Прототип из базы (не менять!)
-        public static ItemData Get(string id) => _items[id];
+        public static ItemData Get(string id) => _items[Alias(id)];
 
         // Новый экземпляр предмета для инвентаря.
         public static ItemData Create(string id, int quantity = 1)
         {
-            var p = _items[id];
+            var p = _items[Alias(id)];
             return new ItemData
             {
                 Id = p.Id,

@@ -62,7 +62,6 @@ namespace Game_World_13.Mechanics.Inventory
             }
         }
 
-        // Все списки содержимого, до которых можем дотянуться.
         private List<List<ItemData>> AllHolders()
         {
             var acc = new List<List<ItemData>>();
@@ -96,14 +95,6 @@ namespace Game_World_13.Mechanics.Inventory
         public bool Has(string id, int count = 1) => CountOf(id) >= count;
         public ItemData? Find(string id) => Items.FirstOrDefault(i => i.Id == id);
 
-        private ItemData? FindSpaceFor(ItemData item)
-        {
-            foreach (var c in Containers)
-                if (c.Accepts(item) && item.TotalWeight <= FreeSpaceIn(c) + 0.0001)
-                    return c;
-            return null;
-        }
-
         private void PutInto(ItemData container, ItemData item)
         {
             var existing = item.Stackable
@@ -114,22 +105,49 @@ namespace Game_World_13.Mechanics.Inventory
             else container.Contents.Add(item);
         }
 
-        public bool Add(ItemData item)
+        // Уложить предмет: карманы вмещают пачку, рука — ровно одну штуку. (Сорян, но по другому пока, что не придумали... Знаю, знаю, что один патрон в одну руку, а тем более патрон 9мм... Начинаю готовиться к комментариям по типу: "У вас получается один патрон 9мм как и один стержень реактора размером одинаковые.")
+        // Возвращает, сколько штук удалось уложить.
+        public int Add(ItemData item)
         {
-            if (item.Quantity <= 0 || _equipment == null) return false;
+            if (item.Quantity <= 0 || item.IsFixed || _equipment == null) return 0;
 
-            var container = FindSpaceFor(item);
-            if (container != null) { PutInto(container, item); return true; }
+            double unit = item.TotalWeight / item.Quantity;
+            int remaining = item.Quantity;
+            int placed = 0;
 
-            if (_equipment.Get(EquipmentSlot.MainHand) == null)
-            { _equipment.Equip(EquipmentSlot.MainHand, item); return true; }
+            // Карманы и рюкзаки — сколько влезет
+            foreach (var container in Containers)
+            {
+                if (remaining <= 0) break;
+                if (!container.Accepts(item)) continue;
 
-            if (_equipment.Get(EquipmentSlot.OffHand) == null)
-            { _equipment.Equip(EquipmentSlot.OffHand, item); return true; }
+                int fit = unit > 0
+                    ? (int)Math.Floor((FreeSpaceIn(container) + 0.0001) / unit)
+                    : remaining;
 
-            if (item.Quantity <= 0 || item.IsFixed || _equipment == null) return false;
+                int take = Math.Min(remaining, fit);
+                if (take <= 0) continue;
 
-            return false;
+                PutInto(container, item.Clone(take));
+                remaining -= take;
+                placed += take;
+            }
+
+            // Руки — строго по одной штуке
+            while (remaining > 0)
+            {
+                EquipmentSlot? slot = null;
+                if (_equipment.Get(EquipmentSlot.MainHand) == null) slot = EquipmentSlot.MainHand;
+                else if (_equipment.Get(EquipmentSlot.OffHand) == null) slot = EquipmentSlot.OffHand;
+
+                if (slot == null) break;
+
+                _equipment.Equip(slot.Value, item.Clone(1));
+                remaining--;
+                placed++;
+            }
+
+            return placed;
         }
 
         public bool AddToContainer(ItemData item, ItemData container)
