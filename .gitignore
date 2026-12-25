@@ -1,0 +1,9 @@
+bin/
+obj/
+Build/
+.vs/
+*.user
+*.suo
+*.lnk
+**/Players/Saves/
+**/Players/meta.json
