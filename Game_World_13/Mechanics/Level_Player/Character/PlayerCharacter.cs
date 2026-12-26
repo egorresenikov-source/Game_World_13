@@ -123,10 +123,22 @@ namespace Game_World_13.Mechanics.Level_Player.Character
             return Inventory.Add(item.Clone(allowed));
         }
 
-        public int PickUp(string id, int quantity = 1) => PickUp(ItemDatabase.Create(id, quantity));
+        public int PickUp(string id, int quantity = 1)
+        {
+            int placed = 0;
+            foreach (var item in ItemDatabase.CreateMany(id, quantity))
+                placed += PickUp(item);
+            return placed;
+        }
 
         // Выдать предмет (сюжет, лут). Место нужно, вес — нет.
-        public int Give(string id, int quantity = 1) => Inventory.Add(ItemDatabase.Create(id, quantity));
+        public int Give(string id, int quantity = 1)
+        {
+            int placed = 0;
+            foreach (var item in ItemDatabase.CreateMany(id, quantity))
+                placed += Inventory.Add(item);
+            return placed;
+        }
 
         // Надеть конкретный экземпляр из кармана или руки.
         public bool TryEquip(ItemData item)

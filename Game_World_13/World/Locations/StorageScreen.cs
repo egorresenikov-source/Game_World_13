@@ -119,7 +119,11 @@ namespace Game_World_13.World.Locations
         // Забрать из зоны или ящика к себе.
         private static void TakeFrom(PlayerCharacter c, List<ItemData> source, ItemData item)
         {
-            int count = ConsoleUI.ReadInt($"Сколько взять (0 — отмена, доступно {item.Quantity})", 0, item.Quantity);
+            // Нестакуемое берётся по одной штуке, спрашивать нечего
+            int count = item.Stackable
+                ? ConsoleUI.ReadInt($"Сколько взять (0 — отмена, доступно {item.Quantity})", 0, item.Quantity)
+                : 1;
+
             if (count == 0) return;
 
             int placed = c.PickUp(item.Clone(count));

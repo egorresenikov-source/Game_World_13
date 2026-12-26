@@ -81,7 +81,7 @@ namespace Game_World_13.Mechanics.Item
                 PocketCapacity = PocketCapacity,
                 MaxItemSize = MaxItemSize,
                 AllowedCategories = new List<ItemCategory>(AllowedCategories),
-                Quantity = quantity,
+                Quantity = Stackable ? quantity : 1,
                 IsFixed = IsFixed,
                 Contents = Contents.Select(c => c.Clone(c.Quantity)).ToList()
             };

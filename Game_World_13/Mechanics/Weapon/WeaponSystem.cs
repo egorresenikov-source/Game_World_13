@@ -68,11 +68,11 @@ namespace Game_World_13.Mechanics.Weapon
             int fit = (int)System.Math.Floor((mag.FreeSpace + 0.0001) / proto.Weight);
             if (fit <= 0) return "Обойма уже полная.";
 
-            int have = c.Inventory.CountOf(ammoId);
+            int have = c.Inventory.CountOf(ammoId, looseOnly: true);
             if (have <= 0) return $"Нет патронов: {proto.Name}.";
 
             int take = System.Math.Min(fit, have);
-            var moved = c.Inventory.Extract(ammoId, take);
+            var moved = c.Inventory.Extract(ammoId, take, looseOnly: true);
 
             int total = 0;
             foreach (var m in moved)

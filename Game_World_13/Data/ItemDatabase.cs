@@ -389,10 +389,13 @@ namespace Game_World_13.Data
         // Прототип из базы (не менять!)
         public static ItemData Get(string id) => _items[Alias(id)];
 
-        // Новый экземпляр предмета для инвентаря.
+        // Новый экземпляр предмета. Нестакуемое всегда по одному.
         public static ItemData Create(string id, int quantity = 1)
         {
             var p = _items[Alias(id)];
+            bool stackable = p.Stackable && p.Slot == EquipmentSlot.None;
+            int qty = stackable ? Math.Max(1, quantity) : 1;
+
             return new ItemData
             {
                 Id = p.Id,
@@ -400,17 +403,38 @@ namespace Game_World_13.Data
                 Description = p.Description,
                 Weight = p.Weight,
                 Category = p.Category,
-                Quantity = quantity,
+                Quantity = qty,
                 Slot = p.Slot,
                 PocketCapacity = p.PocketCapacity,
                 AllowedCategories = new List<ItemCategory>(p.AllowedCategories),
                 MaxDurability = p.MaxDurability,
                 Durability = p.MaxDurability,
-                Stackable = p.Stackable && p.Slot == EquipmentSlot.None,
+                Stackable = stackable,
                 Size = p.Size,
                 IsFixed = p.IsFixed,
                 MaxItemSize = p.MaxItemSize
             };
+        }
+
+        // Несколько штук: стакаемое — одной пачкой, нестакуемое — отдельными объектами.
+        public static List<ItemData> CreateMany(string id, int quantity)
+        {
+            var list = new List<ItemData>();
+            if (quantity <= 0) return list;
+
+            var p = _items[Alias(id)];
+            bool stackable = p.Stackable && p.Slot == EquipmentSlot.None;
+
+            if (stackable)
+            {
+                list.Add(Create(id, quantity));
+            }
+            else
+            {
+                for (int i = 0; i < quantity; i++) list.Add(Create(id, 1));
+            }
+
+            return list;
         }
 
         public static List<ItemData> GetAll() => _items.Values.ToList();

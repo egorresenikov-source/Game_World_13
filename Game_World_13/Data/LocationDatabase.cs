@@ -141,7 +141,7 @@ namespace Game_World_13.Data
                 IsSafe = safe,
                 Contents = items == null
                     ? new List<ItemData>()
-                    : items.Select(x => ItemDatabase.Create(x.Id, x.Count)).ToList()
+                    : items.SelectMany(x => ItemDatabase.CreateMany(x.Id, x.Count)).ToList()
             };
 
             if (fixtures != null) zone.Contents.AddRange(fixtures);
@@ -153,7 +153,7 @@ namespace Game_World_13.Data
         {
             var box = ItemDatabase.Create(id, 1);
             foreach (var (itemId, count) in items)
-                box.Contents.Add(ItemDatabase.Create(itemId, count));
+                box.Contents.AddRange(ItemDatabase.CreateMany(itemId, count));
             return box;
         }
     }

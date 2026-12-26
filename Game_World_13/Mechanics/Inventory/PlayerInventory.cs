@@ -62,6 +62,38 @@ namespace Game_World_13.Mechanics.Inventory
             }
         }
 
+        // Обойма или оружие: внутри патроны уже снаряжены, россыпью их не считать.
+        private static bool IsSealed(ItemData item)
+            => item.Category == ItemCategory.Magazine
+            || item.AllowedCategories.Contains(ItemCategory.Magazine);
+
+        // Только то, что лежит свободно, минуя снаряжённые обоймы и стволы.
+        public List<ItemData> LooseItems()
+        {
+            var list = new List<ItemData>(InHands);
+            foreach (var holder in LooseHolders()) list.AddRange(holder);
+            return list;
+        }
+
+        private List<List<ItemData>> LooseHolders()
+        {
+            var acc = new List<List<ItemData>>();
+            foreach (var c in Containers) CollectLoose(c.Contents, acc);
+            foreach (var h in InHands) CollectLoose(h.Contents, acc);
+            return acc;
+        }
+
+        private static void CollectLoose(List<ItemData> source, List<List<ItemData>> acc)
+        {
+            acc.Add(source);
+            foreach (var i in source)
+            {
+                if (IsSealed(i)) continue;
+                CollectLoose(i.Contents, acc);
+            }
+        }
+
+        // Все списки содержимого, до которых можем дотянуться.
         private List<List<ItemData>> AllHolders()
         {
             var acc = new List<List<ItemData>>();
@@ -91,7 +123,9 @@ namespace Game_World_13.Mechanics.Inventory
         public double LargestFreeSpace =>
             Containers.Count == 0 ? 0 : Containers.Max(c => FreeSpaceIn(c));
 
-        public int CountOf(string id) => Items.Where(i => i.Id == id).Sum(i => i.Quantity);
+        public int CountOf(string id, bool looseOnly = false)
+            => (looseOnly ? LooseItems() : Items).Where(i => i.Id == id).Sum(i => i.Quantity);
+
         public bool Has(string id, int count = 1) => CountOf(id) >= count;
         public ItemData? Find(string id) => Items.FirstOrDefault(i => i.Id == id);
 
@@ -110,6 +144,19 @@ namespace Game_World_13.Mechanics.Inventory
         public int Add(ItemData item)
         {
             if (item.Quantity <= 0 || item.IsFixed || _equipment == null) return 0;
+
+            // Нестакуемое не может лежать пачкой — раскладываем по одному экземпляру
+            if (!item.Stackable && item.Quantity > 1)
+            {
+                int total = 0;
+                for (int i = 0; i < item.Quantity; i++)
+                {
+                    int got = Add(item.Clone(1));
+                    total += got;
+                    if (got == 0) break;
+                }
+                return total;
+            }
 
             double unit = item.TotalWeight / item.Quantity;
             int remaining = item.Quantity;
@@ -180,7 +227,8 @@ namespace Game_World_13.Mechanics.Inventory
             return false;
         }
 
-        public List<ItemData> Extract(string id, int count)
+        // Забрать количество по Id. looseOnly — не трогать снаряжённые обоймы.
+        public List<ItemData> Extract(string id, int count, bool looseOnly = false)
         {
             var result = new List<ItemData>();
             int taken = 0;
@@ -195,7 +243,9 @@ namespace Game_World_13.Mechanics.Inventory
                 taken += take;
             }
 
-            foreach (var holder in AllHolders())
+            var holders = looseOnly ? LooseHolders() : AllHolders();
+
+            foreach (var holder in holders)
             {
                 for (int i = holder.Count - 1; i >= 0 && taken < count; i--)
                 {

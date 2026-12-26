@@ -16,7 +16,7 @@ namespace Game_World_13.Mechanics.Equipment
                 Console.Clear();
                 ConsoleUI.WriteHeader("Экипировка");
 
-                Console.WriteLine($"  Вес надетого: {c.Equipment.TotalWeight:0.##} кг (не считается в грузоподъёмности)");
+                Console.WriteLine($"  Вес надетого: {c.Equipment.TotalWeight:0.##} кг (входит в общий вес)");
                 Console.WriteLine();
 
                 var slots = new List<EquipmentSlot>

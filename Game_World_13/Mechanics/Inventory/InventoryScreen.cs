@@ -253,9 +253,9 @@ namespace Game_World_13.Mechanics.Inventory
                 return;
             }
 
-            var mags = c.Inventory.Items
-                .Where(i => WeaponSystem.IsMagazine(i) && gun.Accepts(i))
-                .ToList();
+            var mags = c.Inventory.LooseItems()
+            .Where(i => WeaponSystem.IsMagazine(i) && gun.Accepts(i))
+            .ToList();
 
             if (mags.Count == 0)
             {
