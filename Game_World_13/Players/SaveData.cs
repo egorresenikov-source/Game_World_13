@@ -68,6 +68,18 @@ namespace Game_World_13.Players
     {
         public string Id { get; set; } = string.Empty;
         public List<ItemSave> Items { get; set; } = new();
+
+        // В старых сейвах блока нет — тогда остаётся состояние из базы.
+        public List<MachineSave> Machines { get; set; } = new();
+    }
+
+    // Состояние установки. Название и максимумы берутся из базы локаций.
+    public class MachineSave
+    {
+        public string Id { get; set; } = string.Empty;
+        public int Durability { get; set; }
+        public bool IsRunning { get; set; }
+        public double Fuel { get; set; }
     }
 
     // Запись в списке сохранений. Data = null — файл битый.

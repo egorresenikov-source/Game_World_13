@@ -235,6 +235,17 @@ namespace Game_World_13.Data
               Description = "Материал для крафта и ремонта.", MaxDurability = 0 
             },
 
+            ["fuel_canister"] = new ItemData
+            {
+              Id = "fuel_canister",
+              Name = "Канистра дизтоплива",
+              Category = ItemCategory.Resource,
+              Size = ItemSize.Large,
+              Weight = 9.0,
+              Stackable = false,
+              Description = "10 литров дизтоплива для генератора.", MaxDurability = 0
+            },
+
             // Инструменты (без прочности).
             // Временно... Му-ха-ха.....
             ["needle"] = new ItemData 

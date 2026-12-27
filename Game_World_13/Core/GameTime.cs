@@ -4,6 +4,7 @@ using Game_World_13.Mechanics.HP;
 using Game_World_13.Mechanics.Hunger;
 using Game_World_13.Mechanics.Level_Player.Character;
 using Game_World_13.Mechanics.Thirst;
+using Game_World_13.World.Objects;
 
 namespace Game_World_13.Core
 {
@@ -52,6 +53,9 @@ namespace Game_World_13.Core
         {
             HungerSystem.Advance(c, 1);
             ThirstSystem.Advance(c, 1);
+
+            if (c.CurrentLocation != null)
+                BunkerSystem.TickHour(c.CurrentLocation);
 
             if (!sleeping)
             {

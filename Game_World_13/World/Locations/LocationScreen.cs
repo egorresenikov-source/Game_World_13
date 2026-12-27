@@ -7,6 +7,7 @@ using Game_World_13.Mechanics.HP;
 using Game_World_13.Mechanics.Inventory;
 using Game_World_13.Mechanics.Level_Player.Character;
 using Game_World_13.Players;
+using Game_World_13.World.Objects;
 
 namespace Game_World_13.World.Locations
 {
@@ -33,6 +34,13 @@ namespace Game_World_13.World.Locations
 
                 Console.WriteLine($"  HP: {c.HP}/{c.MaxHP}   Сытость: {c.Hunger}   Вода: {c.Thirst}   Усталость: {c.Fatigue}");
                 Console.WriteLine($"  Вес: {c.CurrentWeight:0.##}/{c.GetMaxCarryWeight():0.##} кг   Кошелёк: {Currency.Format(c.Credits)}");
+
+                string? power = BunkerSystem.PowerLine(location);
+                if (power != null) Console.WriteLine($"  {power}");
+
+                string? airlock = BunkerSystem.AirlockLine(location);
+                if (airlock != null) Console.WriteLine($"  {airlock}");
+
                 Console.WriteLine();
                 ConsoleUI.WriteLineColored($"  {zone.Description}", ConsoleColor.Gray);
                 Console.WriteLine();
@@ -41,7 +49,7 @@ namespace Game_World_13.World.Locations
                     ConsoleUI.WriteLineColored("  ПЕРЕГРУЗ", ConsoleColor.Red);
 
                 Console.WriteLine();
-                int choice = ConsoleUI.ShowMenu("Действие", new[]
+                var actions = new List<string>
                 {
                     "Обыскать зону",
                     "Перейти в другую зону",
@@ -52,7 +60,19 @@ namespace Game_World_13.World.Locations
                     "Отдохнуть (8 часов)",
                     "Сохранить игру",
                     "Выйти в главное меню"
-                });
+                };
+
+                bool hasSystems = BunkerSystem.All(location).Any();
+                if (hasSystems) actions.Insert(1, "Системы бункера");
+
+                int choice = ConsoleUI.ShowMenu("Действие", actions.ToArray());
+
+                if (hasSystems && choice == 1)
+                {
+                    MachineScreen.Show(c, location);
+                    choice = -1;                 // дальше только проверка смерти
+                }
+                else if (hasSystems && choice > 1) choice--;
 
                 switch (choice)
                 {

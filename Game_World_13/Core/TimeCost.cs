@@ -24,5 +24,10 @@
         public const int UnloadMagazine = 1;
         public const int InsertMagazine = 1;
         public const int EjectMagazine = 1;
+
+        // Системы бункера
+        public const int ToggleGenerator = 1;
+        public const int Refuel = 5;
+        public const int RepairMachine = 30;
     }
 }

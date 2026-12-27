@@ -79,7 +79,14 @@ namespace Game_World_13.Players
                 Zones = c.CurrentLocation?.Zones.Select(z => new ZoneSave
                 {
                     Id = z.Id,
-                    Items = z.Contents.Select(ToSave).ToList()
+                    Items = z.Contents.Select(ToSave).ToList(),
+                    Machines = z.Machines.Select(m => new MachineSave
+                    {
+                        Id = m.Id,
+                        Durability = m.Durability,
+                        IsRunning = m.IsRunning,
+                        Fuel = m.Fuel
+                    }).ToList()
                 }).ToList() ?? new(),
 
                 // Всё, что несём, живёт внутри экипировки. Отдельный Inventory не пишем.
@@ -199,6 +206,17 @@ namespace Game_World_13.Players
                 {
                     var restored = FromSave(item);
                     if (restored != null) zone.Contents.Add(restored);
+                }
+
+                // Состояние установок накладывается поверх созданных базой
+                foreach (var state in saved.Machines)
+                {
+                    var machine = zone.Machines.Find(m => m.Id == state.Id);
+                    if (machine == null) continue;
+
+                    machine.Durability = Math.Clamp(state.Durability, 0, machine.MaxDurability);
+                    machine.Fuel = Math.Clamp(state.Fuel, 0, machine.FuelCapacity);
+                    machine.IsRunning = state.IsRunning;
                 }
             }
 
