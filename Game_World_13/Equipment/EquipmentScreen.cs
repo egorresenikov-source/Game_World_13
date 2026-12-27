@@ -4,6 +4,7 @@ using System.Linq;
 using Game_World_13.Core;
 using Game_World_13.Mechanics.Item;
 using Game_World_13.Mechanics.Level_Player.Character;
+using Game_World_13.Mechanics.HP;
 
 namespace Game_World_13.Mechanics.Equipment
 {
@@ -43,7 +44,6 @@ namespace Game_World_13.Mechanics.Equipment
                 for (int i = 0; i < items.Count; i++)
                 {
                     var (slot, item) = items[i];
-                    string name = slot.ToString();
                     string status = item != null ? item.Name : "(пусто)";
                     string durability = item != null && item.HasDurability ? $" [{item.Durability}/{item.MaxDurability}]" : "";
                     Console.WriteLine($"  {i + 1}. {EquipmentSlotNames.GetName(slot),-15} {status}{durability}");
@@ -54,6 +54,8 @@ namespace Game_World_13.Mechanics.Equipment
                 if (choice == 0) return;
 
                 ManageSlot(c, items[choice - 1].Slot);
+
+                if (HealthSystem.IsDead(c)) return;
             }
         }
 
@@ -95,6 +97,7 @@ namespace Game_World_13.Mechanics.Equipment
                     ConsoleUI.Pause();
                     return;
                 }
+                GameTime.Advance(c, TimeCost.UnequipItem);
                 ConsoleUI.WriteLineColored("  Предмет снят.", ConsoleColor.Green);
                 ConsoleUI.Pause();
                 return;
@@ -130,8 +133,10 @@ namespace Game_World_13.Mechanics.Equipment
             var item = available[choice];
             if (c.TryEquip(item))
             {
+                GameTime.Advance(c, TimeCost.EquipItem);
                 ConsoleUI.WriteLineColored($"  Надето: {item.Name}", ConsoleColor.Green);
             }
+
             else
             {
                 ConsoleUI.WriteLineColored("  Не удалось надеть.", ConsoleColor.Red);

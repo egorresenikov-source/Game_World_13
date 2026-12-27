@@ -4,6 +4,7 @@ using System.Linq;
 using Game_World_13.Core;
 using Game_World_13.Mechanics.Item;
 using Game_World_13.Mechanics.Level_Player.Character;
+using Game_World_13.Mechanics.HP;
 
 namespace Game_World_13.World.Locations
 {
@@ -12,6 +13,8 @@ namespace Game_World_13.World.Locations
     {
         public static void Show(PlayerCharacter c, Zone zone)
         {
+            GameTime.Advance(c, TimeCost.SearchZone);
+
             while (true)
             {
                 Console.Clear();
@@ -62,6 +65,8 @@ namespace Game_World_13.World.Locations
                 var chosen = flat[pick - 1];
                 if (chosen.IsFixed) OpenContainer(c, chosen);
                 else TakeFrom(c, zone.Contents, chosen);
+
+                if (HealthSystem.IsDead(c)) return;
             }
         }
 
@@ -138,6 +143,8 @@ namespace Game_World_13.World.Locations
             item.Quantity -= placed;
             if (item.Quantity <= 0) source.Remove(item);
 
+            GameTime.Advance(c, TimeCost.TakeItem);
+
             if (placed < count)
                 ConsoleUI.WriteLineColored($"  Взято только {placed} из {count} — больше некуда.", ConsoleColor.DarkYellow);
             else
@@ -204,6 +211,7 @@ namespace Game_World_13.World.Locations
                 else box.Contents.Add(m);
             }
 
+            GameTime.Advance(c, TimeCost.PutItem);
             ConsoleUI.WriteLineColored($"  Уложено: {chosen.Name} x{total}", ConsoleColor.Green);
             ConsoleUI.Pause();
         }

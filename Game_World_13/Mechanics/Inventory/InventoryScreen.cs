@@ -7,6 +7,7 @@ using Game_World_13.Mechanics.Equipment;
 using Game_World_13.Mechanics.Item;
 using Game_World_13.Mechanics.Level_Player.Character;
 using Game_World_13.Mechanics.Weapon;
+using Game_World_13.Mechanics.HP;
 
 namespace Game_World_13.Mechanics.Inventory
 {
@@ -88,6 +89,8 @@ namespace Game_World_13.Mechanics.Inventory
                 if (pick == 0) return;
 
                 ItemAction(c, flat[pick - 1]);
+
+                if (HealthSystem.IsDead(c)) return;
             }
         }
 
@@ -161,6 +164,7 @@ namespace Game_World_13.Mechanics.Inventory
                 }
 
                 string result = ItemUse.Use(c, item.Id);
+                GameTime.Advance(c, TimeCost.UseItem);
                 ConsoleUI.WriteLineColored($"  {item.Name}: {result}", ConsoleColor.Green);
                 ConsoleUI.Pause();
                 return;
@@ -169,6 +173,7 @@ namespace Game_World_13.Mechanics.Inventory
             if (action == "Надеть")
             {
                 bool ok = c.TryEquip(item);
+                if (ok) GameTime.Advance(c, TimeCost.EquipItem);
                 ConsoleUI.WriteLineColored(ok ? $"  Надето: {item.Name}" : "  Не удалось надеть.",
                     ok ? ConsoleColor.Green : ConsoleColor.Red);
                 ConsoleUI.Pause();
@@ -177,19 +182,19 @@ namespace Game_World_13.Mechanics.Inventory
 
             if (action == "Зарядить обойму")
             {
-                Report(WeaponSystem.LoadMagazine(c, item));
+                Report(c, WeaponSystem.LoadMagazine(c, item), TimeCost.LoadMagazine);
                 return;
             }
 
             if (action == "Разрядить обойму")
             {
-                Report(WeaponSystem.UnloadMagazine(c, item));
+                Report(c, WeaponSystem.UnloadMagazine(c, item), TimeCost.UnloadMagazine);
                 return;
             }
 
             if (action == "Извлечь обойму")
             {
-                Report(WeaponSystem.EjectMagazine(c, item));
+                Report(c, WeaponSystem.EjectMagazine(c, item), TimeCost.EjectMagazine);
                 return;
             }
 
@@ -226,16 +231,22 @@ namespace Game_World_13.Mechanics.Inventory
             if (zone == null)
                 ConsoleUI.WriteLineColored("  Негде оставить — предмет потерян.", ConsoleColor.Red);
             else
+            {
+                GameTime.Advance(c, TimeCost.DropItem);
                 ConsoleUI.WriteLineColored($"  Выброшено: {item.Name} x{total}", ConsoleColor.DarkYellow);
+            }
 
             ConsoleUI.Pause();
         }
 
-        private static void Report(string message)
+        private static void Report(PlayerCharacter c, string message, int cost)
         {
             bool good = message.StartsWith("Заряжено")
                      || message.StartsWith("Высыпано")
-                     || message.StartsWith("Обойма");
+                     || message.StartsWith("Обойма вставлена")
+                     || message.StartsWith("Обойма извлечена");
+
+            if (good) GameTime.Advance(c, cost);
 
             ConsoleUI.WriteLineColored($"  {message}", good ? ConsoleColor.Green : ConsoleColor.DarkYellow);
             ConsoleUI.Pause();
@@ -272,7 +283,7 @@ namespace Game_World_13.Mechanics.Inventory
             int choice = ConsoleUI.ShowMenu("Какую", options);
             if (choice == mags.Count) return;
 
-            Report(WeaponSystem.InsertMagazine(c, gun, mags[choice]));
+            Report(c, WeaponSystem.InsertMagazine(c, gun, mags[choice]), TimeCost.InsertMagazine);
         }
 
         private static void MoveMenu(PlayerCharacter c, ItemData item)
@@ -300,6 +311,7 @@ namespace Game_World_13.Mechanics.Inventory
             if (choice == targets.Count) return;
 
             bool ok = c.Inventory.AddToContainer(item, targets[choice]);
+            if (ok) GameTime.Advance(c, TimeCost.MoveItem);
             ConsoleUI.WriteLineColored(
                 ok ? $"  Переложено в: {targets[choice].Name}" : "  Я не могу положить сюда.",
                 ok ? ConsoleColor.Green : ConsoleColor.Red);
@@ -327,8 +339,11 @@ namespace Game_World_13.Mechanics.Inventory
             if (selected.Id == "") return;
 
             string result = RepairSystem.RepairClothing(c, item.Id, selected.Id);
+            bool patched = result.StartsWith("Заплатка");
+            if (patched) GameTime.Advance(c, TimeCost.RepairClothing);
+
             ConsoleUI.WriteLineColored($"  {result}",
-                result.StartsWith("Заплатка") ? ConsoleColor.Green : ConsoleColor.DarkYellow);
+                patched ? ConsoleColor.Green : ConsoleColor.DarkYellow);
             ConsoleUI.Pause();
         }
     }
